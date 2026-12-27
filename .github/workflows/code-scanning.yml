@@ -1,12 +1,17 @@
 name: Code scanning alerts
 
-# A Claude session's GitHub access can't read code scanning alerts, so it starts this run and reads
-# them from the log (scripts/list-code-scanning-alerts.js).
+# A Claude session's GitHub access can't read code scanning alerts, so it starts this run with
+# `npm run alerts`. The log is public: it counts the alerts, and holds the rest encrypted, for the
+# session that asked.
 on:
   workflow_dispatch:
     inputs:
       pull:
         description: A pull request's number, to list its alerts instead of main's
+        required: false
+        type: string
+      reader_key:
+        description: The public key that `npm run alerts` makes, to encrypt the details with
         required: false
         type: string
 
@@ -32,3 +37,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PULL: ${{ inputs.pull }}
+          READER_KEY: ${{ inputs.reader_key }}

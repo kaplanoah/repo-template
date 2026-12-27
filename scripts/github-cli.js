@@ -15,6 +15,16 @@ export async function callGitHub(method, path, body) {
 }
 
 /**
+ * What GitHub answers as plain text, such as a log.
+ * @param {string} path
+ */
+export async function readGitHubText(path) {
+  const { code, output, errors } = await runGh(["api", path], "");
+  if (code !== 0) throw new Error(errors.trim() || `gh stopped with code ${code}`);
+  return output;
+}
+
+/**
  * @param {string[]} args
  * @param {string} input
  * @returns {Promise<{ code: number | null, output: string, errors: string }>}

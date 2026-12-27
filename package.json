@@ -22,6 +22,7 @@
     "build": "wrangler deploy --config worker/wrangler.toml --dry-run --outdir ../dist",
     "deploy": "node scripts/deploy.js",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run deadcode && npm test && npm run build",
+    "alerts": "node scripts/read-code-scanning-alerts.js",
     "test:mutation": "stryker run",
     "settings": "node scripts/github-settings.js",
     "settings:cloudflare": "node scripts/cloudflare-settings.js",

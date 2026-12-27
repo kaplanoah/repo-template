@@ -130,6 +130,9 @@ test("every answer carries the safe headers", async () => {
   ]);
   for (const { headers } of answers) {
     assert.equal(headers.get("Cache-Control"), "no-store");
+    assert.equal(headers.get("Cross-Origin-Opener-Policy"), "same-origin");
+    assert.equal(headers.get("Cross-Origin-Resource-Policy"), "same-origin");
+    assert.match(headers.get("Permissions-Policy") ?? "", /camera=\(\), geolocation=\(\)/);
     assert.equal(
       headers.get("Content-Security-Policy"),
       "default-src 'none'; frame-ancestors 'none'",
