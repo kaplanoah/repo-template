@@ -47,6 +47,38 @@ const switchStep = (name, path, isOn) => ({
 });
 
 /**
+ * Keeps every workflow on. GitHub turns off the scheduled ones in a new fork, and in a repository
+ * where nothing has happened for 60 days.
+ * @param {string} path
+ * @returns {Step}
+ */
+const workflowsStep = (path) => {
+  /** @param {Api} api @returns {Promise<{ id: number, path: string, state: string }[]>} */
+  const readWorkflows = async (api) => {
+    const all = (await api("GET", `${path}?per_page=100`))?.workflows ?? [];
+    return all.filter(
+      (/** @type {{ path: string, state: string }} */ workflow) =>
+        workflow.path.startsWith(".github/workflows/") && workflow.state !== "deleted",
+    );
+  };
+  return {
+    name: "Workflows",
+    check: async (api) => {
+      const workflows = await readWorkflows(api);
+      if (workflows.length === 0) return ["none are on: turn them on in the Actions tab"];
+      return workflows
+        .filter(({ state }) => state !== "active")
+        .map((workflow) => `${workflow.path}: ${workflow.state}, should be active`);
+    },
+    apply: async (api) => {
+      for (const { id, state } of await readWorkflows(api)) {
+        if (state !== "active") await api("PUT", `${path}/${id}/enable`);
+      }
+    },
+  };
+};
+
+/**
  * @param {string} path
  * @returns {Step}
  */
@@ -157,6 +189,7 @@ export function listSteps(repo) {
       `${actions}/fork-pr-contributor-approval`,
       wanted.forkApproval,
     ),
+    workflowsStep(`${root}/actions/workflows`),
     plainStep("Production environment", production, wanted.productionEnvironment),
     productionBranchStep(`${production}/deployment-branch-policies`),
     ...wanted.labels.map((label) => labelStep(`${root}/labels`, label)),

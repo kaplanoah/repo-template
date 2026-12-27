@@ -12,6 +12,17 @@ export function createFakeGitHub() {
   const stored = new Map([
     [ROOT, { full_name: "someone/project", has_wiki: true, allow_merge_commit: true }],
     [`${ROOT}/actions/permissions`, { enabled: true, allowed_actions: "all" }],
+    [
+      `${ROOT}/actions/workflows`,
+      {
+        workflows: [
+          { id: 1, path: ".github/workflows/ci.yml", state: "active" },
+          { id: 2, path: ".github/workflows/watch.yml", state: "disabled_fork" },
+          { id: 3, path: ".github/workflows/old.yml", state: "deleted" },
+          { id: 4, path: "dynamic/something", state: "disabled_manually" },
+        ],
+      },
+    ],
     [`${ROOT}/code-scanning/default-setup`, { state: "configured" }],
   ]);
   /** @type {{ id: number, name: string, type?: string }[]} */
@@ -42,6 +53,12 @@ export function createFakeGitHub() {
     } else if (path === `${ROOT}/labels`) {
       const { name } = /** @type {{ name: string }} */ (body);
       stored.set(`${path}/${encodeURIComponent(name)}`, body);
+    } else if (path.startsWith(`${ROOT}/actions/workflows/`)) {
+      const { workflows } = stored.get(`${ROOT}/actions/workflows`);
+      const workflow = workflows.find((/** @type {{ id: number }} */ other) =>
+        path.endsWith(`/${other.id}/enable`),
+      );
+      workflow.state = "active";
     } else {
       stored.set(path, { ...stored.get(path), ...(body ?? { enabled: true }) });
     }

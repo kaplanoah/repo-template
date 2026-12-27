@@ -56,6 +56,7 @@ export function writeProjectFiles(texts, { owner, name, description }) {
       () => `${owner}/${name}`,
     ),
     "README.md": texts["docs/project-readme.md"]
+      .replaceAll("PROJECT_OWNER", () => owner)
       .replaceAll("PROJECT_NAME", () => name)
       .replaceAll("PROJECT_DESCRIPTION", () => description),
   };
