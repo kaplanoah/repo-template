@@ -28,7 +28,7 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
    git push
    ```
 
-3. Apply the GitHub settings. From here on, `main` changes only through pull requests:
+3. Apply the GitHub settings. From here on, `main` changes only through pull requests. Until then, CI's `security` job fails on every pull request, because a new repository's dependency graph is off:
 
    ```sh
    npm run settings -- --apply

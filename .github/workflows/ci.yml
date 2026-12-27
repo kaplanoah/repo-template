@@ -82,7 +82,8 @@ jobs:
           version: 1.33.1
           advanced-security: false
       # Refuses a pull request that adds a package with a known vulnerability. GitHub offers this
-      # to public repositories only.
+      # to public repositories only, and answers "Forbidden" until the settings are applied, which
+      # turns on the dependency graph.
       - name: Check new dependencies
         if: github.event_name == 'pull_request' && !github.event.repository.private
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1

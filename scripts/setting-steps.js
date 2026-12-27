@@ -138,7 +138,8 @@ export function listSteps(repo) {
       `${root}/private-vulnerability-reporting`,
       (current) => current?.enabled === true,
     ),
-    // GitHub answers this one with an empty success when it's on, and "not found" when it's off.
+    // This turns on the dependency graph too, which CI's check of new packages needs. GitHub
+    // answers with an empty success when it's on, and "not found" when it's off.
     switchStep("Dependabot alerts", `${root}/vulnerability-alerts`, (current) => current !== null),
     switchStep(
       "Dependabot security updates",
