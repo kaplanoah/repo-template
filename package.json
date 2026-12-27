@@ -1,0 +1,48 @@
+{
+  "name": "repo-template",
+  "private": true,
+  "type": "module",
+  "description": "Starting point for open source Cloudflare Worker projects: CI, reviews, deploys, and settings as code.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kaplanoah/repo-template"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "wrangler dev --config worker/wrangler.toml",
+    "test": "node --test --disable-warning=ExperimentalWarning 'tests/*.test.js'",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p .",
+    "deadcode": "knip",
+    "build": "wrangler deploy --config worker/wrangler.toml --dry-run --outdir ../dist",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run deadcode && npm test && npm run build",
+    "settings": "node scripts/github-settings.js",
+    "start-project": "node scripts/start-project.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "knip": "6.56.2",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "wrangler": "4.176.0"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "overrides": [
+      {
+        "files": "*.md",
+        "options": {
+          "proseWrap": "never"
+        }
+      }
+    ]
+  }
+}

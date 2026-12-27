@@ -1,0 +1,15 @@
+name = "repo-template"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+send_metrics = false
+workers_dev = true
+# Preview addresses are public and would run unreviewed versions against live data.
+preview_urls = false
+
+[observability]
+enabled = true
+
+# A deploy fails while a secret listed here isn't set on the Worker, rather than going live
+# without it. Names only, never values:
+# [secrets]
+# required = ["EXAMPLE_KEY"]

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.dev.vars*)",
+      "Read(**/.env*)",
+      "Bash(wrangler deploy *)",
+      "Bash(npx wrangler deploy *)",
+      "Bash(npx wrangler secret *)",
+      "Bash(npx wrangler rollback *)",
+      "Bash(npm run settings -- *--apply*)"
+    ]
+  }
+}
