@@ -47,10 +47,10 @@ export function writeProjectFiles(texts, { owner, name, description }) {
   return {
     "package.json": `${JSON.stringify(manifest, null, 2)}\n`,
     "package-lock.json": `${JSON.stringify(lock, null, 2)}\n`,
-    "worker/wrangler.toml": texts["worker/wrangler.toml"].replace(
-      `name = "${TEMPLATE_NAME}"`,
-      () => `name = "${name}"`,
-    ),
+    "worker/wrangler.toml": texts["worker/wrangler.toml"]
+      .replace(/^HOST_NAME = .*$/m, () => `HOST_NAME = "${owner}"`)
+      .replace(/^SOURCE_URL = .*$/m, () => `SOURCE_URL = "https://github.com/${owner}/${name}"`)
+      .replaceAll(`"${TEMPLATE_NAME}"`, () => `"${name}"`),
     "README.md": texts["docs/project-readme.md"]
       .replaceAll("PROJECT_NAME", () => name)
       .replaceAll("PROJECT_DESCRIPTION", () => description),

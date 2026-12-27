@@ -6,6 +6,12 @@ PROJECT_DESCRIPTION
 
 [docs/setup.md](docs/setup.md) covers GitHub, Cloudflare and automated reviews.
 
+## Privacy and security
+
+[docs/privacy.md](docs/privacy.md) says what is stored, who can see it, and how to delete it. [docs/security.md](docs/security.md) says what is protected and what isn't. The website shows both, at `/privacy` and `/security`, and as plain text for agents at `/llms.txt`.
+
+Ask a privacy question by opening an issue, without private details in it, since issues are public.
+
 ## Development
 
 ```sh

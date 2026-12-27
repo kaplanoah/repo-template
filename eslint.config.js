@@ -5,7 +5,7 @@ import globals from "globals";
 const HTML_WRITERS = ["innerHTML", "outerHTML", "insertAdjacentHTML"];
 
 export default [
-  { ignores: ["**/dist/", "node_modules/", "**/.wrangler/"] },
+  { ignores: ["**/dist/", "node_modules/", "**/.wrangler/", ".stryker-tmp/", "reports/"] },
   js.configs.recommended,
   {
     rules: {

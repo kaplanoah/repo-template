@@ -21,6 +21,7 @@ Starting point for open source Cloudflare Worker projects. A copy of it comes wi
 | Cloudflare Worker | No public preview addresses, HTTPS only, safe headers, logs, and a token that can change one Worker | `worker/`, `docs/setup.md` |
 | Cloudflare domain | Full (strict) encryption, HTTPS only, TLS 1.2 or later, and DNSSEC | `settings/cloudflare.js` |
 | Accounts | Sign-in, recovery, tokens and spending on GitHub, Cloudflare and the AI services | `docs/accounts.md` |
+| Privacy and security pages | A privacy policy and a security page to fill in, shown on the website with a plain-text page for agents that links to the running commit. Nothing deploys until both are finished | `docs/privacy.md`, `docs/security.md`, `scripts/deploy.js` |
 | Rules for agents | What to protect and how to write code here | `AGENTS.md`, `.claude/`, `.githooks/` |
 | A secrets test | Fails on a real token, key, account id, Worker address, phone number or email in any file | `tests/no-secrets.test.js` |
 
