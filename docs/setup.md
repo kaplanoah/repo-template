@@ -4,7 +4,9 @@ Do these once for each project. You need [Node.js](https://nodejs.org) 26, the [
 
 First go through [accounts.md](accounts.md), which locks down the accounts everything here depends on. That's once for all your projects.
 
-Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
+Replace `OWNER/NAME` with the repository, like `someone/new-thing`. Keep it in every `gh` command, because in a fork's copy `gh` can pick the original instead.
+
+To run your own copy of a project that already exists, start with [Your own copy of a project](#your-own-copy-of-a-project).
 
 ## GitHub
 
@@ -34,7 +36,7 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
    npm run settings -- --apply
    ```
 
-   Every line should end up `ok` or `changed`. GitHub's own CodeQL setup stays off, because the workflow in `.github/workflows/codeql.yml` also scans pull requests from forks.
+   Every line should end up `ok` or `changed`. If Workflows doesn't, turn them on in the repository's Actions tab, and run it again. GitHub's own CodeQL setup stays off, because the workflow in `.github/workflows/codeql.yml` also scans pull requests from forks.
 
 ## Cloudflare
 
@@ -69,20 +71,29 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
 7. Give the token to GitHub, where only `main` can use it. Each of the first three commands asks for its value, so it stays out of your shell history. The account ID is on the dashboard's Workers & Pages page. `SITE_URL` is the address step 5 printed, starting with `https://`:
 
    ```sh
-   gh secret set CLOUDFLARE_API_TOKEN --env production
-   gh secret set CLOUDFLARE_ACCOUNT_ID --env production
-   gh secret set SITE_URL --env production
-   gh variable set DEPLOY_TO_CLOUDFLARE --body true
+   gh secret set CLOUDFLARE_API_TOKEN --env production --repo OWNER/NAME
+   gh secret set CLOUDFLARE_ACCOUNT_ID --env production --repo OWNER/NAME
+   gh secret set SITE_URL --env production --repo OWNER/NAME
+   gh variable set DEPLOY_TO_CLOUDFLARE --body true --repo OWNER/NAME
    ```
 
 8. Deploy through GitHub, and watch it finish:
 
    ```sh
-   gh workflow run ci.yml --ref main
-   gh run watch
+   gh workflow run ci.yml --ref main --repo OWNER/NAME
+   gh run watch --repo OWNER/NAME
    ```
 
    After each deploy, CI checks that the live Worker answers from the new release, and puts the version before back if it doesn't. A check every 15 minutes opens an issue if the Worker stops answering.
+
+## Your own copy of a project
+
+You'll run it in your own Cloudflare account, and you answer for what people store on it.
+
+1. Fork the project on GitHub, clone your fork, and run `npm ci` in the new folder.
+2. In `worker/wrangler.toml`, set `SOURCE_URL` to your fork's address and `HOST_NAME` to your name. The website shows both, and nothing deploys while the first is wrong. Commit that to `main` and push it.
+3. In your fork's Actions tab, select the button that turns workflows on, if there is one.
+4. Go on from step 3 above. Read the privacy and security pages in step 4 closely, because they become your promises.
 
 ## Your own domain
 
@@ -119,7 +130,7 @@ The domain must already be on Cloudflare. Its settings come first, so it's never
 6. Just before merging, set the new address, starting with `https://`. CI checks the live Worker there, and undoes the deploy if it finds the old address gone:
 
    ```sh
-   gh secret set SITE_URL --env production
+   gh secret set SITE_URL --env production --repo OWNER/NAME
    ```
 
 ## Automated reviews
@@ -130,12 +141,12 @@ The domain must already be on Cloudflare. Its settings come first, so it's never
 
 ```sh
 claude setup-token
-gh secret set CLAUDE_CODE_OAUTH_TOKEN
+gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo OWNER/NAME
 ```
 
 An API key from the [Claude Console](https://platform.claude.com/settings/keys) works too, as `ANTHROPIC_API_KEY`. Until one of them is set, the `review` check passes without a review and says so.
 
-To review with Codex instead, set the secret `TRUSTED_REVIEW_OPENAI_API_KEY`. Then add the label `review-provider:codex` to one pull request, or make it the default with `gh variable set TRUSTED_REVIEW_DEFAULT_PROVIDER --body codex`.
+To review with Codex instead, set the secret `TRUSTED_REVIEW_OPENAI_API_KEY`. Then add the label `review-provider:codex` to one pull request, or make it the default with `gh variable set TRUSTED_REVIEW_DEFAULT_PROVIDER --body codex --repo OWNER/NAME`.
 
 ## If the live Worker is broken
 

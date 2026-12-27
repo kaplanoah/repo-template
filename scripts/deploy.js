@@ -1,17 +1,21 @@
 // The only way to deploy, by hand the first time and from CI after that. It refuses while the
-// privacy or security page is unfinished, so nothing goes live with a promise nobody checked:
+// privacy or security page is unfinished, so nothing goes live with a promise nobody checked, and
+// while the website would link to another repository's code:
 //   npm run deploy -- --tag 1a2b3c4d5e6f
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { findSourceGaps, readOwnRepository } from "./own-repository.js";
 import { POLICY_PATHS, findPolicyGaps } from "./policy-gaps.js";
 
-const gaps = POLICY_PATHS.flatMap((path) =>
-  findPolicyGaps(path, readFileSync(new URL(`../${path}`, import.meta.url), "utf8")),
-);
+/** @param {string} path */
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+const gaps = [
+  ...POLICY_PATHS.flatMap((path) => findPolicyGaps(path, read(path))),
+  ...findSourceGaps(read("worker/wrangler.toml"), readOwnRepository()),
+];
 if (gaps.length > 0) {
-  console.error(
-    ["Nothing was deployed. Finish these first, from what the code does:", ...gaps].join("\n"),
-  );
+  console.error(["Nothing was deployed. Fix these first:", ...gaps].join("\n"));
   process.exitCode = 1;
 } else {
   const { status } = spawnSync(

@@ -6,6 +6,8 @@ const GITHUB_ACTIONS_APP_ID = 15368;
 
 export const repositorySettings = {
   pull_request_creation_policy: "all",
+  // Off in a new fork, and the workflows report problems as issues.
+  has_issues: true,
   has_wiki: false,
   has_projects: false,
   allow_squash_merge: true,

@@ -2,9 +2,9 @@
 //   npm run settings                          compare this repository
 //   npm run settings -- --apply               change it to match
 //   npm run settings -- owner/name            compare another repository
-import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { callGitHub } from "./github-cli.js";
+import { readOwnRepository } from "./own-repository.js";
 import { listSteps } from "./setting-steps.js";
 import { syncSettings } from "./sync-settings.js";
 
@@ -13,15 +13,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
 });
 
-/** This repository's full name, from package.json. */
-function readOwnName() {
-  const { repository } = JSON.parse(
-    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-  );
-  return new URL(repository.url).pathname.slice(1).replace(/\.git$/, "");
-}
-
-const repo = positionals[0] ?? readOwnName();
+const repo = positionals[0] ?? readOwnRepository();
 if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
   console.error(`"${repo}" isn't a repository name. Write it as owner/name.`);
   process.exit(2);

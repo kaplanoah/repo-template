@@ -36,6 +36,31 @@ test("applying fixes everything, and a second run changes nothing", async () => 
   assert.deepEqual(github.writes, []);
 });
 
+test("only the repository's own workflows that are off get turned on", async () => {
+  const github = createFakeGitHub();
+  const { lines } = await syncSettings(steps, github.api, true);
+  assert.ok(
+    lines.includes("           .github/workflows/watch.yml: disabled_fork, should be active"),
+  );
+  assert.deepEqual(
+    github.writes.filter((write) => write.includes("/actions/workflows/")),
+    ["PUT repos/someone/project/actions/workflows/2/enable"],
+  );
+});
+
+test("a repository where Actions was never turned on is told where to do it", async () => {
+  const github = createFakeGitHub();
+  const { lines, isMatching } = await syncSettings(
+    steps,
+    async (method, path, body) =>
+      path.includes("/actions/workflows") ? { workflows: [] } : github.api(method, path, body),
+    true,
+    async () => {},
+  );
+  assert.equal(isMatching, false);
+  assert.ok(lines.includes("           none are on: turn them on in the Actions tab"));
+});
+
 test("another branch that can use production is found and removed", async () => {
   const github = await createSettledGitHub();
   github.allowBranch("*");

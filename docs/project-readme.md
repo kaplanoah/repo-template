@@ -2,9 +2,13 @@
 
 PROJECT_DESCRIPTION
 
-## Setup
+## Run your own copy
 
-[docs/setup.md](docs/setup.md) covers GitHub, Cloudflare and automated reviews.
+This is open source, so you can run it in your own Cloudflare account. You need a computer with [Node.js](https://nodejs.org) 26, and accounts on [GitHub](https://github.com/signup) and [Cloudflare](https://dash.cloudflare.com/sign-up). You're then responsible for what people store on your copy.
+
+[docs/setup.md](docs/setup.md#your-own-copy-of-a-project) has the steps. Or open Claude Code in a folder on your computer, and paste this:
+
+> Help me run my own copy of https://github.com/PROJECT_OWNER/PROJECT_NAME. Follow "Your own copy of a project" in its docs/setup.md, one step at a time. Never ask me for a password or token in the chat.
 
 ## Privacy and security
 
