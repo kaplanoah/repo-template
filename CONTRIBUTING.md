@@ -5,7 +5,7 @@ Anyone can open a pull request, and so can their coding agent. You need no acces
 ## Open a pull request
 
 1. Fork the repository at https://github.com/kaplanoah/repo-template/fork, and clone your fork. For anything big, open an issue first, so you don't build something that won't be merged.
-2. Read [AGENTS.md](AGENTS.md). Its rules for code, tests and security apply to every change.
+2. Read [AGENTS.md](AGENTS.md). Its rules for code, tests, and security apply to every change.
 3. With [Node.js](https://nodejs.org) 26, make the change on a new branch, then run the checks:
 
    ```sh

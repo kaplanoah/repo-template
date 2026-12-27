@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readTextFiles } from "./repo-files.js";
 
 // The repository is public, so nothing in it may hold a real Worker address, the Cloudflare account
-// id, any token or key, or anyone's phone number, email or street address. Docs and tests use
+// id, any token or key, or anyone's phone number, email, or street address. Docs and tests use
 // placeholders: `example` for the account's workers.dev subdomain, a run of one character, as
 // "7".repeat(32) writes, for an id or a token, 555-0100 to 555-0199 for a phone number (the range
 // US numbering keeps for fiction), and example.com for an email. Add a pattern for each new kind

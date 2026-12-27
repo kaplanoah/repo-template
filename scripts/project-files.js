@@ -18,7 +18,7 @@ export function readProject(fullName, description) {
   const match = /^([\w-]+)\/([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)$/.exec(fullName ?? "");
   if (!match) {
     throw new Error(
-      "Give the repository as owner/name. The name can hold lowercase letters, digits and dashes, up to 63 characters.",
+      "Give the repository as owner/name. The name can hold lowercase letters, digits, and dashes, up to 63 characters.",
     );
   }
   if (!description?.trim() || /[\r\n]/.test(description)) {
