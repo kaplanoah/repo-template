@@ -78,6 +78,40 @@ test("one refused setting is reported, and the rest still apply", async () => {
   assert.ok(lines.includes('changed  Ruleset "Protect main"'));
 });
 
+/**
+ * Applies one setting whose new value shows only after `staleReads` reads of the old one.
+ * @param {number} staleReads
+ */
+async function applyWithStaleReads(staleReads) {
+  let isApplied = false;
+  let pauses = 0;
+  /** @type {import("../scripts/setting-steps.js").Step} */
+  const step = {
+    name: "Slow to show",
+    check: async () => (isApplied && staleReads-- <= 0 ? [] : ["old value"]),
+    apply: async () => {
+      isApplied = true;
+    },
+  };
+  const api = createFakeGitHub().api;
+  const result = await syncSettings([step], api, true, async () => pauses++);
+  return { ...result, pauses };
+}
+
+test("a change that GitHub is slow to show counts as applied", async () => {
+  const { lines, isMatching, pauses } = await applyWithStaleReads(2);
+  assert.equal(isMatching, true);
+  assert.equal(lines[0], "changed  Slow to show");
+  assert.equal(pauses, 2);
+});
+
+test("a change that never shows is reported after a few tries", async () => {
+  const { lines, isMatching, pauses } = await applyWithStaleReads(Infinity);
+  assert.equal(isMatching, false);
+  assert.deepEqual(lines, ["differs  Slow to show", "           old value"]);
+  assert.equal(pauses, 5);
+});
+
 test("differences ignore GitHub's own fields and the order of a list", () => {
   assert.deepEqual(findDifferences({ a: [1, { b: 2 }] }, { a: [{ b: 2, c: 3 }, 1], d: 4 }), []);
   assert.deepEqual(findDifferences({ a: { b: true } }, null), ["a.b: not set, should be true"]);
