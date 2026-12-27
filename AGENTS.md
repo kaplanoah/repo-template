@@ -10,10 +10,14 @@ The repository is public, and what it deploys is on the open internet.
 - Secrets live only in Worker secrets and the `production` GitHub environment. Name each Worker secret under `[secrets]` in `worker/wrangler.toml`, so a deploy without it fails. No log line, error message or answer carries one.
 - Treat everything from outside as untrusted: requests, webhooks, stored text people wrote, and answers from other services. Check its shape and size before using it, and refuse unknown fields.
 - Every endpoint checks who is asking, except ones this file names as public. `/health` is public, so it says only that the Worker is up.
+- Compare secrets and signatures in constant time, and make tokens and ids with Web Crypto, never `Math.random()`. Limit how often anyone can guess at a secret.
+- Keep nothing from one request in a module's variables: the next request, someone else's, can see it.
+- Workflow logs, issues and comments are public. Mask private values, and never print the live Worker's address.
+- Never build HTML from text. Set `textContent` instead; lint refuses the rest.
 - Build answers with `worker/src/responses.js`, which adds the safe headers.
 - Workflows start with `permissions: contents: read`, pin each action to a full commit SHA with its version in a comment, pass outside values through `env`, and never use `pull_request_target` or `workflow_run`. CI's `security` job checks most of this. An action from a new publisher also goes in `allowedActions` in `settings/github.js`.
 - Add a runtime dependency only when writing it ourselves would be worse. Pin it exactly.
-- Change GitHub settings in `settings/github.js`, not on the website, so they stay reviewed and repeatable. The owner applies them.
+- Change GitHub settings in `settings/github.js` and a domain's in `settings/cloudflare.js`, not on the websites, so they stay reviewed and repeatable. The owner applies them.
 
 ## Code
 
@@ -30,12 +34,13 @@ The repository is public, and what it deploys is on the open internet.
 ## Tests
 
 - Every behavior change comes with tests that fail without it, in the same pull request. Break the code a new test guards and watch it fail before pushing.
+- A bug fix adds the test that would have caught it.
 - Tests run in Node with `node:test`, in any time zone, and never reach the network or a real Worker.
 
 ## Shipping a change
 
 1. Work on a branch and open a pull request into `main`.
-2. Before pushing, run `npm run check`.
+2. Before pushing, run `npm run check`. The Git hook in `.githooks` does it for you once `git config --local core.hooksPath .githooks` has turned it on, which Claude sessions do themselves.
 3. Merge only when CI's `check` and `review` jobs are green and review comments are resolved. Squash-merge.
-4. Merging deploys the live Worker once CI passes on `main`. Never deploy by hand after the first time.
+4. Merging deploys the live Worker once CI passes on `main`. CI then checks the live Worker, puts the version before back if it's broken, and comments the result on the pull request. A rollback doesn't undo stored data, so a change to it must work with the version before too. Never deploy by hand after the first time.
 5. CI skips the automated review of a draft, a fork, a Dependabot update, and any change to `.github/workflows/review.yml` or `scripts/review-provider.js`. Review those yourself.

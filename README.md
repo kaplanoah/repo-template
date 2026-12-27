@@ -12,11 +12,16 @@ Starting point for open source Cloudflare Worker projects. A copy of it comes wi
 | --- | --- | --- |
 | Checks | Format, lint, types, dead code, tests in three time zones, a dry-run build, and a check of the workflows themselves | `.github/workflows/ci.yml` |
 | Reviews | Claude or Codex reviews every pull request against `AGENTS.md` | `.github/workflows/review.yml` |
-| Deploys | `main` goes live once its checks pass, with a Cloudflare token only `main` can use | `ci.yml`, job `deploy` |
+| Deploys | `main` goes live once its checks pass, with a Cloudflare token only `main` can use. CI then checks the live Worker and undoes a broken release | `ci.yml`, job `deploy` |
+| Alerts | One issue that closes itself while the live Worker is down or deploys fail, and a comment on pull requests left in conflict | `watch.yml`, `conflicts.yml`, `ci.yml` job `report` |
+| Test quality | Weekly, breaks the code on purpose and checks that tests notice | `mutation.yml` |
+| Code scanning | Lists CodeQL's open alerts for agents that can't read them | `code-scanning.yml` |
 | Updates | Monthly, grouped, and never a release younger than a week | `.github/dependabot.yml`, `.npmrc` |
-| GitHub settings | Protected `main`, secret scanning, CodeQL, pinned and allowlisted actions, and read-only workflow tokens | `settings/github.js` |
-| Cloudflare settings | The Worker's configuration, with no public preview addresses, and a token that can change one Worker | `worker/wrangler.toml`, `docs/setup.md` |
-| Rules for agents | What to protect and how to write code here | `AGENTS.md`, `.claude/settings.json` |
+| GitHub settings | Protected `main`, secret scanning, CodeQL, pinned and allowlisted actions, and read-only workflow tokens, and releases that can't be changed | `settings/github.js` |
+| Cloudflare Worker | No public preview addresses, HTTPS only, safe headers, logs, and a token that can change one Worker | `worker/`, `docs/setup.md` |
+| Cloudflare domain | Full (strict) encryption, HTTPS only, TLS 1.2 or later, and DNSSEC | `settings/cloudflare.js` |
+| Accounts | Sign-in, recovery, tokens and spending on GitHub, Cloudflare and the AI services | `docs/accounts.md` |
+| Rules for agents | What to protect and how to write code here | `AGENTS.md`, `.claude/`, `.githooks/` |
 | A secrets test | Fails on a real token, key, account id, Worker address, phone number or email in any file | `tests/no-secrets.test.js` |
 
 ## GitHub settings as code
@@ -32,6 +37,20 @@ npm run settings -- owner/another-repo   # compare another repository
 Applying replaces the `production` environment's protection rules when its branch setting differs, so a waiting time or a required reviewer added by hand is lost then. It also removes every branch but `main` from those that can use `production`.
 
 GitHub itself blocks `pull_request_target` in public repositories, so there's no setting for it here.
+
+## What it leaves out
+
+These are useful in some projects, and add risk or upkeep in the rest.
+
+| Left out | Why | Add it when |
+| --- | --- | --- |
+| A beta copy of the Worker | It doubles the secrets and addresses to protect | A change needs trying on real devices first |
+| A second person's approval | A project with one owner could never merge | Someone else can approve; raise `required_approving_review_count` |
+| Reviews by a separate GitHub App | It's a service of its own to run and secure | A reviewer must be out of reach of the repository's own workflows |
+| Browser tests | The template has no pages | The Worker serves a page |
+| Release versions from pull request titles | Each deploy is already tagged with its commit | Other people install what you release |
+| Cloudflare Access, WAF and rate limiting rules | They depend on who should reach the Worker | An endpoint has sign-in, or takes writes from strangers |
+| GitHub's generic secret and validity checks | The free plan doesn't have them; `no-secrets.test.js` covers part of it | The repository moves to a paid organization |
 
 ## Development
 

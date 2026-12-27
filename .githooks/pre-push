@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs the checks before a push, so CI rarely finds what this could have. They read the working
+# tree, so commit first. A push that only deletes branches skips them.
+while read -r _ local_commit _; do
+  case "$local_commit" in
+    *[!0]*) exec npm run --silent check ;;
+  esac
+done

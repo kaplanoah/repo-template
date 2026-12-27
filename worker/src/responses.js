@@ -29,3 +29,8 @@ export function answerText(text, status = 200, headers = {}) {
 export function answerJson(body, status = 200) {
   return Response.json(body, { status, headers: SAFE_HEADERS });
 }
+
+/** @param {URL} url */
+export function answerRedirect(url) {
+  return new Response(null, { status: 308, headers: { Location: url.href, ...SAFE_HEADERS } });
+}

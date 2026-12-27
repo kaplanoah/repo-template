@@ -1,6 +1,9 @@
-import { answerRequest } from "./answer.js";
+import { answerSafely } from "./answer.js";
 
 export default {
-  /** @param {Request} request */
-  fetch: (request) => answerRequest(request),
+  /**
+   * @param {Request} request
+   * @param {import("./env.js").Env} env
+   */
+  fetch: (request, env) => answerSafely(request, env),
 };

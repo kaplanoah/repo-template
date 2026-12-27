@@ -5,9 +5,14 @@ send_metrics = false
 workers_dev = true
 # Preview addresses are public and would run unreviewed versions against live data.
 preview_urls = false
+upload_source_maps = true
 
 [observability]
 enabled = true
+
+# Which release is live. Each deploy tags its version with its commit.
+[version_metadata]
+binding = "VERSION"
 
 # A deploy fails while a secret listed here isn't set on the Worker, rather than going live
 # without it. Names only, never values:

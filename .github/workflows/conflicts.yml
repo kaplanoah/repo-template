@@ -1,0 +1,34 @@
+name: Conflicts
+
+# GitHub runs no checks on a pull request in conflict and says nothing of it, so each merge to main
+# comments on the open pull requests it left in conflict, which tells whoever drives them.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Only main's latest commit matters.
+concurrency:
+  group: conflicts
+  cancel-in-progress: true
+
+jobs:
+  flag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: node scripts/flag-conflicts.js
+        env:
+          GH_TOKEN: ${{ github.token }}

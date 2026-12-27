@@ -1,6 +1,8 @@
 # Setup
 
-Do these once for each project. You need [Node.js](https://nodejs.org) 26, the [GitHub CLI](https://cli.github.com) signed in as the repository's owner, and a [Cloudflare account](https://dash.cloudflare.com/sign-up) with two-factor authentication on.
+Do these once for each project. You need [Node.js](https://nodejs.org) 26, the [GitHub CLI](https://cli.github.com) signed in as the repository's owner, and a [Cloudflare account](https://dash.cloudflare.com/sign-up).
+
+First go through [accounts.md](accounts.md), which locks down the accounts everything here depends on. That's once for all your projects.
 
 Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
 
@@ -18,6 +20,7 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
 
    ```sh
    npm ci
+   git config --local core.hooksPath .githooks
    npm run start-project -- OWNER/NAME "One sentence saying what it does."
    npm run check
    git add --all
@@ -55,13 +58,12 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
    - Individual Workers: Editor
    - Token expiration: 1 year
 
-   A project with its own domain also needs Workers Routes edit access to that domain's zone.
-
-6. Give the token to GitHub, where only `main` can use it. Each of the first two commands asks for its value, so it stays out of your shell history. The account ID is on the dashboard's Workers & Pages page:
+6. Give the token to GitHub, where only `main` can use it. Each of the first three commands asks for its value, so it stays out of your shell history. The account ID is on the dashboard's Workers & Pages page. `SITE_URL` is the address step 4 printed, starting with `https://`:
 
    ```sh
    gh secret set CLOUDFLARE_API_TOKEN --env production
    gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+   gh secret set SITE_URL --env production
    gh variable set DEPLOY_TO_CLOUDFLARE --body true
    ```
 
@@ -71,6 +73,44 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
    gh workflow run ci.yml --ref main
    gh run watch
    ```
+
+   After each deploy, CI checks that the live Worker answers from the new release, and puts the version before back if it doesn't. A check every 15 minutes opens an issue if the Worker stops answering.
+
+## Your own domain
+
+Skip this for a Worker on workers.dev. The domain must already be on Cloudflare.
+
+1. Give the deploy token from step 5 Workers Routes edit access to the domain's zone.
+
+2. On a branch, in `worker/wrangler.toml`, change `workers_dev` to `false`, so the Worker has only the one address. Add this line below it, and open a pull request:
+
+   ```toml
+   routes = [{ pattern = "app.example.com", custom_domain = true }]
+   ```
+
+3. Just before merging, set the new address, starting with `https://`. CI checks the live Worker there, and undoes the deploy if it finds the old address gone:
+
+   ```sh
+   gh secret set SITE_URL --env production
+   ```
+
+4. Make a second token, for the domain's settings. In the dashboard, go to My Profile > API Tokens, and create a custom token with Zone Settings: Edit, DNS: Edit and Zone: Read, for this one domain, that expires tomorrow. It stays on your computer, never on GitHub.
+
+5. Compare the domain with `settings/cloudflare.js`. The first line waits for you to paste the token and press Enter:
+
+   ```sh
+   read -rs CLOUDFLARE_API_TOKEN && export CLOUDFLARE_API_TOKEN
+   npm run settings:cloudflare -- example.com
+   ```
+
+6. Change the domain to match. This affects every site on it, and each must already answer over HTTPS with a valid certificate:
+
+   ```sh
+   npm run settings:cloudflare -- example.com --apply
+   unset CLOUDFLARE_API_TOKEN
+   ```
+
+   If the domain was bought somewhere other than Cloudflare, copy the DS record from DNS > Settings to that company, or DNSSEC stays pending.
 
 ## Automated reviews
 
@@ -86,6 +126,15 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
    An API key from the [Claude Console](https://platform.claude.com/settings/keys) works too, as `ANTHROPIC_API_KEY`. Until one of them is set, the `review` check passes without a review and says so.
 
 To review with Codex instead, set the secret `TRUSTED_REVIEW_OPENAI_API_KEY`. Then add the label `review-provider:codex` to one pull request, or make it the default with `gh variable set TRUSTED_REVIEW_DEFAULT_PROVIDER --body codex`.
+
+## If the live Worker is broken
+
+CI undoes a deploy it finds broken. For anything it misses, list the versions and go back to a good one, then fix `main` through a pull request:
+
+```sh
+npx wrangler deployments list --config worker/wrangler.toml
+npx wrangler rollback VERSION_ID --config worker/wrangler.toml
+```
 
 ## If a secret leaks
 

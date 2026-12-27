@@ -2,7 +2,7 @@ import * as wanted from "../settings/github.js";
 import { findDifferences } from "./find-differences.js";
 
 /**
- * Sends one GitHub REST request. A read of something that isn't set up gives null; any other
+ * Sends one REST request, to GitHub or Cloudflare. A read of something that isn't set up gives null; any other
  * refusal throws.
  * @typedef {(method: string, path: string, body?: object) => Promise<any>} Api
  */
@@ -143,6 +143,11 @@ export function listSteps(repo) {
     switchStep(
       "Dependabot security updates",
       `${root}/automated-security-fixes`,
+      (current) => current?.enabled === true,
+    ),
+    switchStep(
+      "Releases that can't be changed",
+      `${root}/immutable-releases`,
       (current) => current?.enabled === true,
     ),
     plainStep("Actions", actions, wanted.actionsPermissions),

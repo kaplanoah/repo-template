@@ -4,7 +4,7 @@
 //   npm run settings -- owner/name            compare another repository
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { callGitHub } from "./github-api.js";
+import { callGitHub } from "./github-cli.js";
 import { listSteps } from "./setting-steps.js";
 import { syncSettings } from "./sync-settings.js";
 
