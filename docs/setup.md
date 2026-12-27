@@ -34,7 +34,7 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
    npm run settings -- --apply
    ```
 
-   CodeQL takes a few minutes to start. Run `npm run settings` after that; every line should say `ok`. Open pull requests only then: GitHub won't merge one until CodeQL has checked it, and CodeQL skips one opened before it's ready. If that happens, the pull request's next push starts it.
+   Every line should end up `ok` or `changed`. GitHub's own CodeQL setup stays off, because the workflow in `.github/workflows/codeql.yml` also scans pull requests from forks.
 
 ## Cloudflare
 

@@ -22,6 +22,10 @@ npm run dev    # run the Worker locally
 
 [AGENTS.md](AGENTS.md) has the rules for changes, and [SECURITY.md](SECURITY.md) says how to report a problem.
 
+## Contributing
+
+Pull requests are welcome, from people and their agents. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps.
+
 ## License
 
 [MIT](LICENSE)

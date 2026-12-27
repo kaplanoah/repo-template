@@ -42,11 +42,6 @@ export async function syncSettings(steps, api, shouldApply, pause = pauseForRech
         continue;
       }
       if (shouldApply) await step.apply(api);
-      if (shouldApply && step.isSlow) {
-        lines.push(`started  ${step.name}`);
-        lines.push("           GitHub finishes this in a few minutes.");
-        continue;
-      }
       const after = shouldApply ? await checkChange(step, api, pause) : before;
       const isFixed = after.length === 0;
       lines.push(`${isFixed ? "changed " : "differs "} ${step.name}`);

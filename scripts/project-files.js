@@ -29,7 +29,7 @@ export function readProject(fullName, description) {
 
 /**
  * The files that name the template, rewritten for the new project.
- * @param {Record<"package.json" | "package-lock.json" | "worker/wrangler.toml" | "docs/project-readme.md", string>} texts
+ * @param {Record<"package.json" | "package-lock.json" | "worker/wrangler.toml" | "docs/project-readme.md" | "CONTRIBUTING.md", string>} texts
  * @param {Project} project
  * @returns {Record<string, string>}
  */
@@ -51,6 +51,10 @@ export function writeProjectFiles(texts, { owner, name, description }) {
       .replace(/^HOST_NAME = .*$/m, () => `HOST_NAME = "${owner}"`)
       .replace(/^SOURCE_URL = .*$/m, () => `SOURCE_URL = "https://github.com/${owner}/${name}"`)
       .replaceAll(`"${TEMPLATE_NAME}"`, () => `"${name}"`),
+    "CONTRIBUTING.md": texts["CONTRIBUTING.md"].replaceAll(
+      `kaplanoah/${TEMPLATE_NAME}`,
+      () => `${owner}/${name}`,
+    ),
     "README.md": texts["docs/project-readme.md"]
       .replaceAll("PROJECT_NAME", () => name)
       .replaceAll("PROJECT_DESCRIPTION", () => description),

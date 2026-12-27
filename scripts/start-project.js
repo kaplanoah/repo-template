@@ -23,6 +23,7 @@ try {
       "package-lock.json": read("package-lock.json"),
       "worker/wrangler.toml": read("worker/wrangler.toml"),
       "docs/project-readme.md": read("docs/project-readme.md"),
+      "CONTRIBUTING.md": read("CONTRIBUTING.md"),
     },
     project,
   );

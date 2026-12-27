@@ -13,8 +13,6 @@ import { findDifferences } from "./find-differences.js";
  * @property {string} name
  * @property {(api: Api) => Promise<string[]>} check
  * @property {(api: Api) => Promise<void>} apply
- * @property {boolean} [isSlow] GitHub finishes the change later, so checking it right away says
- *   nothing.
  */
 
 /**
@@ -162,15 +160,12 @@ export function listSteps(repo) {
     plainStep("Production environment", production, wanted.productionEnvironment),
     productionBranchStep(`${production}/deployment-branch-policies`),
     ...wanted.labels.map((label) => labelStep(`${root}/labels`, label)),
-    {
-      ...plainStep(
-        "CodeQL code scanning",
-        `${root}/code-scanning/default-setup`,
-        wanted.codeScanning,
-        "PATCH",
-      ),
-      isSlow: true,
-    },
+    plainStep(
+      "GitHub's own CodeQL setup is off",
+      `${root}/code-scanning/default-setup`,
+      wanted.defaultCodeScanning,
+      "PATCH",
+    ),
     rulesetStep(`${root}/rulesets`),
   ];
 }

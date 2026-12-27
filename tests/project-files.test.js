@@ -11,6 +11,7 @@ const TEXTS = {
   "package-lock.json": read("package-lock.json"),
   "worker/wrangler.toml": read("worker/wrangler.toml"),
   "docs/project-readme.md": read("docs/project-readme.md"),
+  "CONTRIBUTING.md": read("CONTRIBUTING.md"),
 };
 
 test("a new project's files name it, not the template", () => {
@@ -28,6 +29,7 @@ test("a new project's files name it, not the template", () => {
     files["worker/wrangler.toml"],
     /^SOURCE_URL = "https:\/\/github\.com\/someone\/new-thing"$/m,
   );
+  assert.ok(files["CONTRIBUTING.md"].includes("https://github.com/someone/new-thing/compare/"));
   assert.match(files["README.md"], /^# new-thing\n\nCosts \$& nothing\.\n/);
   for (const [path, text] of Object.entries(files)) {
     assert.doesNotMatch(text, /repo-template|PROJECT_/, path);

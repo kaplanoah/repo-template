@@ -4,15 +4,15 @@ const POLICIES = `${PRODUCTION}/deployment-branch-policies`;
 const RULESETS = `${ROOT}/rulesets`;
 
 /**
- * Plays the GitHub addresses the settings use, starting from a new repository's defaults, and adds
- * the extra fields GitHub sends back.
+ * Plays the GitHub addresses the settings use, starting from a repository with none of
+ * them set as wanted, and adds the extra fields GitHub sends back.
  */
 export function createFakeGitHub() {
   /** @type {Map<string, any>} */
   const stored = new Map([
     [ROOT, { full_name: "someone/project", has_wiki: true, allow_merge_commit: true }],
     [`${ROOT}/actions/permissions`, { enabled: true, allowed_actions: "all" }],
-    [`${ROOT}/code-scanning/default-setup`, { state: "not-configured" }],
+    [`${ROOT}/code-scanning/default-setup`, { state: "configured" }],
   ]);
   /** @type {{ id: number, name: string, type?: string }[]} */
   let policies = [];
