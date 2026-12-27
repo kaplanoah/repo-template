@@ -41,6 +41,12 @@ npm run check  # format, lint, types, dead code, tests, and a dry-run build
 npm run dev    # run the Worker locally
 ```
 
+`gh repo create --template` works only on a repository marked as a template. This one is, and a fork needs marking once:
+
+```sh
+gh api --method PATCH repos/OWNER/repo-template -F is_template=true
+```
+
 A project copies the template once and doesn't follow later changes to it. `npm run settings` run from here shows where an older project's GitHub settings have fallen behind.
 
 ## License
