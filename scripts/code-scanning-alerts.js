@@ -8,15 +8,28 @@ import { readAllPages } from "./github-rest.js";
  */
 
 /** @param {Alert} alert */
-function renderAlert({ number, rule, most_recent_instance: instance }) {
-  const severity = rule.security_severity_level ?? rule.severity ?? "unknown";
+const readSeverity = ({ rule }) => rule.security_severity_level ?? rule.severity ?? "unknown";
+
+/** @param {Alert} alert */
+function renderAlert(alert) {
+  const { number, rule, most_recent_instance: instance } = alert;
   const { path = "unknown file", start_line: line = "?" } = instance?.location ?? {};
-  return `#${number} ${severity} ${rule.id} ${path}:${line}`;
+  return `#${number} ${readSeverity(alert)} ${rule.id} ${path}:${line}`;
+}
+
+/** @param {Alert[]} alerts */
+function countSeverities(alerts) {
+  /** @type {Map<string, number>} */
+  const counts = new Map();
+  for (const severity of alerts.map(readSeverity)) {
+    counts.set(severity, (counts.get(severity) ?? 0) + 1);
+  }
+  return [...counts].map(([severity, count]) => `${count} ${severity}`).join(", ");
 }
 
 /**
- * CodeQL's open alerts, a line each. The log that shows them is public, so they name only the rule
- * and the place, both of which anyone can find by running CodeQL on the public code.
+ * CodeQL's open alerts: a summary fit for a public log, and a line for each alert, which points at
+ * a problem that may not be fixed yet.
  * @param {import("./github-rest.js").GitHub} github
  * @param {string} pull A pull request's number, or nothing for main.
  */
@@ -29,5 +42,9 @@ export async function listAlerts(github, pull) {
     github,
     `/code-scanning/alerts?tool_name=CodeQL&state=open&ref=${ref}`,
   );
-  return [`${alerts.length} open CodeQL alerts on ${ref}`, ...alerts.map(renderAlert)];
+  const counts = alerts.length > 0 ? `: ${countSeverities(alerts)}` : "";
+  return {
+    summary: `${alerts.length} open CodeQL alerts on ${ref}${counts}`,
+    details: alerts.map(renderAlert).join("\n"),
+  };
 }

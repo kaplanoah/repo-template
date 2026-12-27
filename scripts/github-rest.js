@@ -61,6 +61,13 @@ export async function readAllPages(github, path) {
 }
 
 /**
+ * Whether a workflow wrote an issue or a comment. Anyone can write one here, with any words, but
+ * GitHub allows no person a name with brackets.
+ * @param {{ user?: { login?: string } | null }} item
+ */
+export const isFromWorkflow = ({ user }) => user?.login === "github-actions[bot]";
+
+/**
  * Comments on an issue or a pull request, which GitHub numbers together.
  * @param {GitHub} github
  * @param {number} number

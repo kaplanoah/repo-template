@@ -1,4 +1,4 @@
-import { postComment, readAllPages } from "./github-rest.js";
+import { isFromWorkflow, postComment, readAllPages } from "./github-rest.js";
 
 const MERGE_CHECKS = 6;
 
@@ -31,7 +31,9 @@ export async function flagConflicts(github, pause) {
     if (mergeable !== false) continue;
     const marker = `<!-- merge-conflict:${head.sha} -->`;
     const comments = await readAllPages(github, `/issues/${number}/comments`);
-    if (comments.some(({ body }) => body?.includes(marker))) continue;
+    if (comments.some((comment) => isFromWorkflow(comment) && comment.body?.includes(marker))) {
+      continue;
+    }
     await postComment(
       github,
       number,

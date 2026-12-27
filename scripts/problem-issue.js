@@ -1,4 +1,4 @@
-import { postComment, readAllPages } from "./github-rest.js";
+import { isFromWorkflow, postComment, readAllPages } from "./github-rest.js";
 
 /**
  * Something that can go wrong with the live Worker.
@@ -17,7 +17,9 @@ import { postComment, readAllPages } from "./github-rest.js";
  */
 export async function trackProblem(github, { title, failure, recovery }) {
   const issues = await readAllPages(github, "/issues?state=open");
-  const issue = issues.find((open) => open.title === title && !open.pull_request);
+  const issue = issues.find(
+    (open) => open.title === title && isFromWorkflow(open) && !open.pull_request,
+  );
   if (failure === null) {
     if (!issue) return "All is well.";
     await postComment(github, issue.number, recovery);
