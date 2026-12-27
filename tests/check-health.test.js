@@ -1,18 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { checkHealth } from "../scripts/check-health.js";
+import { isHttpsEnforced } from "../scripts/https-redirect.js";
 
 const SITE_URL = "https://private.example.com";
 const HEADERS = { "X-Content-Type-Options": "nosniff" };
 
 const answerWell = (release = "new") => Response.json({ ok: true, release }, { headers: HEADERS });
 
+/** @param {number} status @param {string} location */
+const redirect = (status, location) =>
+  new Response(null, { status, headers: { Location: location } });
+const redirectWell = () => redirect(308, `${SITE_URL}/health`);
+
 /**
  * Checks a Worker that gives these answers in turn, and counts the pauses.
  * @param {(() => Response)[]} answers
  * @param {string} [release]
+ * @param {() => Response} [answerPlainHttp]
  */
-async function check(answers, release) {
+async function check(answers, release, answerPlainHttp = redirectWell) {
   let asked = 0;
   let pauses = 0;
   const problem = await checkHealth({
@@ -21,6 +28,7 @@ async function check(answers, release) {
     attempts: answers.length,
     pause: async () => pauses++,
     fetcher: async (url) => {
+      if (String(url).startsWith("http:")) return answerPlainHttp();
       assert.equal(String(url), `${SITE_URL}/health`);
       return answers[asked++]();
     },
@@ -70,4 +78,28 @@ test("each kind of failure is named without the Worker's address", async () => {
     assert.match(String(problem), expected);
     assert.doesNotMatch(String(problem), /example\.com/);
   }
+});
+
+test("a Worker that answers over plain HTTP, or redirects elsewhere, isn't well", async () => {
+  for (const answerPlainHttp of [
+    answerWell,
+    () => redirect(308, "https://elsewhere.example.com/health"),
+    () => redirect(302, `${SITE_URL}/health`),
+  ]) {
+    const { problem } = await check([answerWell], undefined, answerPlainHttp);
+    assert.equal(problem, "plain HTTP isn't sent to HTTPS");
+  }
+});
+
+test("a domain passes only when Cloudflare redirects before the Worker does", async () => {
+  const location = `${SITE_URL}/health`;
+  assert.equal(await isHttpsEnforced(SITE_URL, async () => redirect(301, location)), true);
+  assert.equal(await isHttpsEnforced(SITE_URL, async () => redirect(308, location)), false);
+  assert.equal(await isHttpsEnforced(SITE_URL, async () => answerWell()), false);
+});
+
+test("workers.dev has no such setting to check", async () => {
+  const refuse = async () => assert.fail("asked");
+  assert.equal(await isHttpsEnforced("https://things.example.workers.dev", refuse), true);
+  await assert.rejects(isHttpsEnforced("https://notworkers.dev", refuse));
 });

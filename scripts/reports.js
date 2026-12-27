@@ -23,6 +23,6 @@ export const describeDeploy = (isDeployed, commit, runUrl) => ({
   title: "Deploys are failing",
   failure: isDeployed
     ? null
-    : `Deploying ${commit} failed, so the live Worker may not be what main holds. Read [the run's log](${runUrl}), fix what it names, and re-run the deploy. This issue closes itself once a deploy works.`,
+    : `Deploying ${commit}, or a check after it, failed, so the live Worker may be out of date or unsafe. Read [the run's log](${runUrl}), fix what it names, and re-run the deploy. This issue closes itself once a deploy works.`,
   recovery: `Deployed ${commit}, as of [this run](${runUrl}).`,
 });

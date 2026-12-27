@@ -84,32 +84,20 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
 
 ## Your own domain
 
-Skip this for a Worker on workers.dev. The domain must already be on Cloudflare.
+Skip this for a Worker on workers.dev. Cloudflare has no HTTPS setting for those addresses, so the Worker redirects plain HTTP itself.
 
-1. Give the deploy token from step 6 Workers Routes edit access to the domain's zone.
+The domain must already be on Cloudflare. Its settings come first, so it's never online without them. Every deploy checks that Cloudflare enforces HTTPS there, and fails if it doesn't.
 
-2. On a branch, in `worker/wrangler.toml`, change `workers_dev` to `false`, so the Worker has only the one address. Add this line below it, and open a pull request:
+1. Make a second token, for the domain's settings. In the dashboard, go to My Profile > API Tokens, and create a custom token with Zone Settings: Edit, DNS: Edit and Zone: Read, for this one domain, that expires tomorrow. It stays on your computer, never on GitHub.
 
-   ```toml
-   routes = [{ pattern = "app.example.com", custom_domain = true }]
-   ```
-
-3. Just before merging, set the new address, starting with `https://`. CI checks the live Worker there, and undoes the deploy if it finds the old address gone:
-
-   ```sh
-   gh secret set SITE_URL --env production
-   ```
-
-4. Make a second token, for the domain's settings. In the dashboard, go to My Profile > API Tokens, and create a custom token with Zone Settings: Edit, DNS: Edit and Zone: Read, for this one domain, that expires tomorrow. It stays on your computer, never on GitHub.
-
-5. Compare the domain with `settings/cloudflare.js`. The first line waits for you to paste the token and press Enter:
+2. Compare the domain with `settings/cloudflare.js`. The first line waits for you to paste the token and press Enter:
 
    ```sh
    read -rs CLOUDFLARE_API_TOKEN && export CLOUDFLARE_API_TOKEN
    npm run settings:cloudflare -- example.com
    ```
 
-6. Change the domain to match. This affects every site on it, and each must already answer over HTTPS with a valid certificate:
+3. Change the domain to match. This affects every site on it, and each must already answer over HTTPS with a valid certificate:
 
    ```sh
    npm run settings:cloudflare -- example.com --apply
@@ -117,6 +105,20 @@ Skip this for a Worker on workers.dev. The domain must already be on Cloudflare.
    ```
 
    If the domain was bought somewhere other than Cloudflare, copy the DS record from DNS > Settings to that company, or DNSSEC stays pending.
+
+4. Give the deploy token from step 6 Workers Routes edit access to the domain's zone.
+
+5. On a branch, in `worker/wrangler.toml`, change `workers_dev` to `false`, so the Worker has only the one address. Add this line below it, and open a pull request:
+
+   ```toml
+   routes = [{ pattern = "app.example.com", custom_domain = true }]
+   ```
+
+6. Just before merging, set the new address, starting with `https://`. CI checks the live Worker there, and undoes the deploy if it finds the old address gone:
+
+   ```sh
+   gh secret set SITE_URL --env production
+   ```
 
 ## Automated reviews
 
