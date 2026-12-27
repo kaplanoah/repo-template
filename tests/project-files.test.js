@@ -29,7 +29,10 @@ test("a new project's files name it, not the template", () => {
     files["worker/wrangler.toml"],
     /^SOURCE_URL = "https:\/\/github\.com\/someone\/new-thing"$/m,
   );
-  assert.ok(files["CONTRIBUTING.md"].includes("https://github.com/someone/new-thing/compare/"));
+  assert.match(
+    files["CONTRIBUTING.md"],
+    /^ *https:\/\/github\.com\/someone\/new-thing\/compare\/main\.\.\./m,
+  );
   assert.match(files["README.md"], /^# new-thing\n\nCosts \$& nothing\.\n/);
   for (const [path, text] of Object.entries(files)) {
     assert.doesNotMatch(text, /repo-template|PROJECT_/, path);
