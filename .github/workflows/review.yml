@@ -174,8 +174,8 @@ jobs:
 
             1. Bugs: logic errors, unhandled edge cases, and broken assumptions that would make the
                code behave wrongly.
-            2. Security and privacy: anything that breaks a rule in the "Privacy and security"
-               section of AGENTS.md.
+            2. Security and privacy: anything that breaks a rule in the "Security" section of
+               AGENTS.md.
             3. Rules: a rule in the "Code" or "Tests" sections of AGENTS.md that the changed lines
                clearly break, such as names, comments, messages people see, where code lives,
                and how tests are written. "Clean", "readable" and other judgment calls are
