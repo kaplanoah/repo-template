@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { answerSafely } from "../worker/src/answer.js";
 import { writeAgentPage } from "../worker/src/pages/agent-page.js";
 
@@ -9,17 +10,12 @@ const ENV = {
   SOURCE_URL: "https://github.com/someone/things",
   VERSION: { tag: "0123456789ab" },
 };
-const DOCUMENTS = {
-  privacy: "# Privacy\n\n## What is stored and why\n\nNothing.\n",
-  security: "# Security\n\n## What it protects\n\nA `<script>` is only text.\n",
-};
-
 /**
  * @param {string} address
  * @param {RequestInit} [options]
  */
 const ask = (address, options) =>
-  answerSafely(new Request(new URL(address, "https://example.com"), options), ENV, DOCUMENTS);
+  answerSafely(new Request(new URL(address, "https://example.com"), options), ENV);
 
 test("/health says the Worker is up, and at which release", async () => {
   const response = await ask("/health");
@@ -43,43 +39,47 @@ test("an unknown address is not found", async () => {
   assert.equal((await ask("/toString")).status, 404);
 });
 
-test("every page says who runs the website and links to what it promises", async () => {
-  for (const address of ["/", "/privacy", "/security"]) {
-    const response = await ask(address);
-    assert.equal(response.status, 200, address);
-    assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8");
-    const policy = String(response.headers.get("Content-Security-Policy"));
-    assert.match(policy, /^default-src 'none'; style-src 'self';/);
-    const page = await response.text();
-    assert.match(page, /Sam &lt;b&gt; runs this website/);
-    for (const link of ["/privacy", "/security", "/llms.txt", ENV.SOURCE_URL]) {
-      assert.ok(page.includes(`href="${link}"`), `${address} ${link}`);
-    }
+test("the front page says who runs the website and links to what it promises", async () => {
+  const response = await ask("/");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8");
+  const policy = String(response.headers.get("Content-Security-Policy"));
+  assert.match(policy, /^default-src 'none'; style-src 'self';/);
+  const page = await response.text();
+  assert.match(page, /Sam &lt;b&gt; runs this website/);
+  for (const link of ["/privacy", "/security", "/llms.txt", ENV.SOURCE_URL]) {
+    assert.ok(page.includes(`href="${link}"`), link);
   }
 });
 
-test("the documents are shown as pages, and what they hold never becomes code", async () => {
-  assert.match(await (await ask("/privacy")).text(), /What is stored and why[^]*Nothing\./);
-  const security = await (await ask("/security")).text();
-  assert.match(security, /A <code>&lt;script&gt;<\/code> is only text\./);
-  assert.doesNotMatch(security, /<script/);
+test("the privacy and security pages are the files on GitHub, in the version that runs", async () => {
+  for (const name of ["privacy", "security"]) {
+    const response = await ask(`/${name}`);
+    assert.equal(response.status, 302);
+    assert.equal(
+      response.headers.get("Location"),
+      `https://github.com/someone/things/blob/0123456789ab/docs/${name}.md`,
+    );
+  }
 });
 
-test("the page for agents holds both documents and links to the running commit", async () => {
+test("the page for agents links to the running commit, and to files that exist", async () => {
   const response = await ask("/llms.txt");
   assert.equal(response.headers.get("Content-Type"), "text/plain; charset=utf-8");
   const text = await response.text();
   assert.match(text, /https:\/\/github\.com\/someone\/things\/tree\/0123456789ab/);
   assert.match(text, /proves nothing on its own/);
-  assert.match(text, /^## Privacy$[^]*^### What is stored and why$/m);
-  assert.match(text, /^## Security$/m);
+  const paths = [...text.matchAll(/\/blob\/0123456789ab\/([^)]+)/g)].map(([, path]) => path);
+  assert.ok(paths.includes("docs/privacy.md") && paths.includes("docs/security.md"));
+  for (const path of paths) assert.ok(existsSync(path), path);
 });
 
 test("a version that names no commit isn't passed off as one", () => {
   const env = { ...ENV, VERSION: { tag: "" } };
-  const text = writeAgentPage(env, DOCUMENTS);
+  const text = writeAgentPage(env);
   assert.match(text, /doesn't name a public commit/);
   assert.doesNotMatch(text, /\/tree\//);
+  assert.match(text, /\/blob\/main\/docs\/privacy\.md/);
 });
 
 test("the stylesheet is served as one", async () => {
@@ -113,7 +113,6 @@ test("an unexpected error gives a plain apology and no details", async (context)
   const response = await answerSafely(
     new Request("https://example.com/health"),
     /** @type {import("../worker/src/env.js").Env} */ (broken),
-    DOCUMENTS,
   );
   assert.equal(response.status, 500);
   const text = await response.text();

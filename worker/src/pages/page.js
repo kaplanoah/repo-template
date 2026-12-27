@@ -1,4 +1,3 @@
-import { readDocument, readSource, writeDocument } from "./documents.js";
 import { html } from "./html.js";
 
 /**
@@ -30,17 +29,6 @@ const writePage = (title, body, env) =>
         </footer>
       </body>
     </html>`.text;
-
-/**
- * @param {string} markdown
- * @param {import("../env.js").Env} env
- */
-export function writeDocumentPage(markdown, env) {
-  const { title, blocks } = readDocument(markdown);
-  const body = html`<h1>${title}</h1>
-    ${writeDocument(blocks, readSource(env))}`;
-  return writePage(title, body, env);
-}
 
 /**
  * The front page. Replace its body with the project's own.

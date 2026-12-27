@@ -8,7 +8,7 @@ PROJECT_DESCRIPTION
 
 ## Privacy and security
 
-[docs/privacy.md](docs/privacy.md) says what is stored, who can see it, and how to delete it. [docs/security.md](docs/security.md) says what is protected and what isn't. The website shows both, at `/privacy` and `/security`, and as plain text for agents at `/llms.txt`.
+[docs/privacy.md](docs/privacy.md) says what is stored, who can see it, and how to delete it. [docs/security.md](docs/security.md) says what is protected and what isn't. The website links to both, and agents can start at its `/llms.txt`.
 
 Ask a privacy question by opening an issue, without private details in it, since issues are public.
 

@@ -6,8 +6,6 @@ h1 { font-size: 1.7rem; line-height: 1.2; }
 h2 { margin-top: 2rem; font-size: 1.2rem; }
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-table { border-collapse: collapse; }
-th, td { padding: 0.4rem 0.75rem 0.4rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); }
 footer nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 footer a { display: inline-block; padding-block: 0.6rem; }

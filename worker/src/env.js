@@ -7,11 +7,4 @@
  * @property {{ tag: string }} VERSION The live version. Its tag is the commit it was deployed from.
  */
 
-/**
- * The text of the documents the website shows, as Markdown.
- * @typedef {object} Documents
- * @property {string} privacy
- * @property {string} security
- */
-
 export {};
