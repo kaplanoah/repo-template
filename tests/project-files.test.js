@@ -22,6 +22,12 @@ test("a new project's files name it, not the template", () => {
   assert.equal(manifest.repository.url, "https://github.com/someone/new-thing");
   assert.equal(manifest.scripts["start-project"], undefined);
   assert.match(files["worker/wrangler.toml"], /^name = "new-thing"$/m);
+  assert.match(files["worker/wrangler.toml"], /^SITE_NAME = "new-thing"$/m);
+  assert.match(files["worker/wrangler.toml"], /^HOST_NAME = "someone"$/m);
+  assert.match(
+    files["worker/wrangler.toml"],
+    /^SOURCE_URL = "https:\/\/github\.com\/someone\/new-thing"$/m,
+  );
   assert.match(files["README.md"], /^# new-thing\n\nCosts \$& nothing\.\n/);
   for (const [path, text] of Object.entries(files)) {
     assert.doesNotMatch(text, /repo-template|PROJECT_/, path);

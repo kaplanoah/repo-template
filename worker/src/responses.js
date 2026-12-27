@@ -30,6 +30,21 @@ export function answerJson(body, status = 200) {
   return Response.json(body, { status, headers: SAFE_HEADERS });
 }
 
+/**
+ * A page of the website. It can load this website's own stylesheet, and nothing else.
+ * @param {string} html
+ */
+export function answerHtml(html) {
+  return new Response(html, {
+    headers: {
+      ...SAFE_HEADERS,
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Security-Policy":
+        "default-src 'none'; style-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+    },
+  });
+}
+
 /** @param {URL} url */
 export function answerRedirect(url) {
   return new Response(null, { status: 308, headers: { Location: url.href, ...SAFE_HEADERS } });

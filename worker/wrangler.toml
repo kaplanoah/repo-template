@@ -7,8 +7,20 @@ workers_dev = true
 preview_urls = false
 upload_source_maps = true
 
+# Shown on the website, so visitors know who runs this copy and where its code is.
+[vars]
+SITE_NAME = "repo-template"
+HOST_NAME = "kaplanoah"
+SOURCE_URL = "https://github.com/kaplanoah/repo-template"
+
+# Only errors are kept, not who visited or what was at the end of an address (docs/privacy.md).
 [observability]
 enabled = true
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
 
 # Which release is live. Each deploy tags its version with its commit.
 [version_metadata]

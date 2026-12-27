@@ -38,11 +38,17 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
 
 ## Cloudflare
 
-4. Put the Worker online by hand, this once. A token can be limited to one Worker only after that Worker exists:
+4. Finish [privacy.md](privacy.md) and [security.md](security.md), on a branch. Nothing deploys while either has a line that starts with `FILL IN:`. A coding agent can draft them:
+
+   > Finish docs/privacy.md and docs/security.md from what this project's code does. Check every statement against the code, and replace each FILL IN line. Say plainly what isn't protected. Then list anything you couldn't confirm.
+
+   Read them before you merge, because they are your promises. The website says who runs it from `HOST_NAME` in `worker/wrangler.toml`, which starts as your GitHub username.
+
+5. Put the Worker online by hand, this once. A token can be limited to one Worker only after that Worker exists:
 
    ```sh
    npx wrangler login
-   npx wrangler deploy --config worker/wrangler.toml
+   npm run deploy
    ```
 
    If the project lists secrets under `[secrets]` in `worker/wrangler.toml`, the deploy stops and names them. Set each with this, then deploy again:
@@ -51,14 +57,14 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
    npx wrangler secret put SECRET_NAME --config worker/wrangler.toml
    ```
 
-5. Make a token that can update this Worker and nothing else. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to Manage account > Settings > Access management > Account API tokens, and select Create token:
+6. Make a token that can update this Worker and nothing else. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to Manage account > Settings > Access management > Account API tokens, and select Create token:
    - Name: the project's name, then `deploy`
    - Permission policies: Start from scratch
    - Scope: Specified Workers, then this Worker
    - Individual Workers: Editor
    - Token expiration: 1 year
 
-6. Give the token to GitHub, where only `main` can use it. Each of the first three commands asks for its value, so it stays out of your shell history. The account ID is on the dashboard's Workers & Pages page. `SITE_URL` is the address step 4 printed, starting with `https://`:
+7. Give the token to GitHub, where only `main` can use it. Each of the first three commands asks for its value, so it stays out of your shell history. The account ID is on the dashboard's Workers & Pages page. `SITE_URL` is the address step 5 printed, starting with `https://`:
 
    ```sh
    gh secret set CLOUDFLARE_API_TOKEN --env production
@@ -67,7 +73,7 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
    gh variable set DEPLOY_TO_CLOUDFLARE --body true
    ```
 
-7. Deploy through GitHub, and watch it finish:
+8. Deploy through GitHub, and watch it finish:
 
    ```sh
    gh workflow run ci.yml --ref main
@@ -80,7 +86,7 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
 
 Skip this for a Worker on workers.dev. The domain must already be on Cloudflare.
 
-1. Give the deploy token from step 5 Workers Routes edit access to the domain's zone.
+1. Give the deploy token from step 6 Workers Routes edit access to the domain's zone.
 
 2. On a branch, in `worker/wrangler.toml`, change `workers_dev` to `false`, so the Worker has only the one address. Add this line below it, and open a pull request:
 
@@ -114,16 +120,16 @@ Skip this for a Worker on workers.dev. The domain must already be on Cloudflare.
 
 ## Automated reviews
 
-8. Install the [Claude GitHub App](https://github.com/apps/claude) on the repository.
+9. Install the [Claude GitHub App](https://github.com/apps/claude) on the repository.
 
-9. Make a token from your Claude plan, and give it to GitHub:
+10. Make a token from your Claude plan, and give it to GitHub:
 
-   ```sh
-   claude setup-token
-   gh secret set CLAUDE_CODE_OAUTH_TOKEN
-   ```
+```sh
+claude setup-token
+gh secret set CLAUDE_CODE_OAUTH_TOKEN
+```
 
-   An API key from the [Claude Console](https://platform.claude.com/settings/keys) works too, as `ANTHROPIC_API_KEY`. Until one of them is set, the `review` check passes without a review and says so.
+An API key from the [Claude Console](https://platform.claude.com/settings/keys) works too, as `ANTHROPIC_API_KEY`. Until one of them is set, the `review` check passes without a review and says so.
 
 To review with Codex instead, set the secret `TRUSTED_REVIEW_OPENAI_API_KEY`. Then add the label `review-provider:codex` to one pull request, or make it the default with `gh variable set TRUSTED_REVIEW_DEFAULT_PROVIDER --body codex`.
 
