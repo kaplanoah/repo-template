@@ -1,6 +1,7 @@
 import { writeAgentPage } from "./pages/agent-page.js";
-import { writeDocumentPage, writeFrontPage } from "./pages/page.js";
+import { writeFrontPage } from "./pages/page.js";
 import { STYLE } from "./pages/style.js";
+import { linkToFile } from "./repository.js";
 import { answerHtml, answerJson, answerRedirect, answerText } from "./responses.js";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -18,18 +19,19 @@ function refusePlainHttp(request) {
   if (url.protocol !== "http:" || LOCAL_HOSTS.has(url.hostname)) return null;
   if (!isReading(request)) return answerText("Send this over HTTPS.", 403);
   url.protocol = "https:";
-  return answerRedirect(url);
+  return answerRedirect(url, 308);
 }
 
 /**
- * What each public address answers. None of them asks who is reading.
- * @type {Record<string, (env: import("./env.js").Env, documents: import("./env.js").Documents) => Response>}
+ * What each public address answers. None of them asks who is reading. The documents are only on
+ * GitHub, so what they promise can't differ from the code.
+ * @type {Record<string, (env: import("./env.js").Env) => Response>}
  */
 const PUBLIC_PAGES = {
   "/": (env) => answerHtml(writeFrontPage(env)),
-  "/privacy": (env, { privacy }) => answerHtml(writeDocumentPage(privacy, env)),
-  "/security": (env, { security }) => answerHtml(writeDocumentPage(security, env)),
-  "/llms.txt": (env, documents) => answerText(writeAgentPage(env, documents)),
+  "/privacy": (env) => answerRedirect(linkToFile("docs/privacy.md", env), 302),
+  "/security": (env) => answerRedirect(linkToFile("docs/security.md", env), 302),
+  "/llms.txt": (env) => answerText(writeAgentPage(env)),
   "/style.css": () => answerText(STYLE, 200, { "Content-Type": "text/css; charset=utf-8" }),
   "/health": (env) => answerJson({ ok: true, release: env.VERSION.tag }),
 };
@@ -38,9 +40,8 @@ const PUBLIC_PAGES = {
  * Decides which endpoint answers a request.
  * @param {Request} request
  * @param {import("./env.js").Env} env
- * @param {import("./env.js").Documents} documents
  */
-function answerRequest(request, env, documents) {
+function answerRequest(request, env) {
   const { pathname } = new URL(request.url);
   if (!Object.hasOwn(PUBLIC_PAGES, pathname)) {
     return answerText("There's nothing at this address.", 404);
@@ -48,18 +49,17 @@ function answerRequest(request, env, documents) {
   if (!isReading(request)) {
     return answerText("This address only answers GET requests.", 405, { Allow: "GET, HEAD" });
   }
-  return PUBLIC_PAGES[pathname](env, documents);
+  return PUBLIC_PAGES[pathname](env);
 }
 
 /**
  * Answers every request, and keeps an unexpected error's details in the Worker's own log.
  * @param {Request} request
  * @param {import("./env.js").Env} env
- * @param {import("./env.js").Documents} documents
  */
-export async function answerSafely(request, env, documents) {
+export async function answerSafely(request, env) {
   try {
-    return refusePlainHttp(request) ?? (await answerRequest(request, env, documents));
+    return refusePlainHttp(request) ?? (await answerRequest(request, env));
   } catch (error) {
     console.error(error);
     return answerText("Something went wrong here. Try again in a minute.", 500);

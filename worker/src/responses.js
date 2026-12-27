@@ -45,7 +45,10 @@ export function answerHtml(html) {
   });
 }
 
-/** @param {URL} url */
-export function answerRedirect(url) {
-  return new Response(null, { status: 308, headers: { Location: url.href, ...SAFE_HEADERS } });
+/**
+ * @param {URL} url
+ * @param {302 | 308} status 308 when the address has moved for good.
+ */
+export function answerRedirect(url, status) {
+  return new Response(null, { status, headers: { Location: url.href, ...SAFE_HEADERS } });
 }

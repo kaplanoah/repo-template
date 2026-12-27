@@ -44,6 +44,8 @@ Replace `OWNER/NAME` with the repository, like `someone/new-thing`.
 
    Read them before you merge, because they are your promises. The website says who runs it from `HOST_NAME` in `worker/wrangler.toml`, which starts as your GitHub username.
 
+   The website links to both files on GitHub, which strangers can open only in a public repository. If yours stays private, publish the two files somewhere public, and send `/privacy` and `/security` there in `worker/src/answer.js`. Update the links in `worker/src/pages/agent-page.js` too.
+
 5. Put the Worker online by hand, this once. A token can be limited to one Worker only after that Worker exists:
 
    ```sh

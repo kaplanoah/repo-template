@@ -1,39 +1,37 @@
 # Privacy
 
-This page says what the project knows about you, in plain words. The repository holds its only copy, and the website shows the same text.
+**Whoever runs this website can read everything it stores.** There are no ads and no tracking.
 
-## What is stored and why
+FILL IN: say here, in one sentence, what matters most to the people who use this.
 
-FILL IN: list each thing the project keeps about a person and what it is for, or say that it keeps nothing.
+## What is stored
 
-When something breaks, the error is logged so that it can be fixed. The code never writes what you sent, or who you are, into that log.
+FILL IN: list each thing kept about a person, what it's for, and when it's deleted. Or say that nothing is.
 
-## How long it is kept
+- **Error logs,** to fix what breaks: up to 7 days. The code never writes what you sent, or who you are, into them.
 
-FILL IN: give a time for each thing in the list above, and say what deletes it.
+## What is encrypted
 
-Error logs are kept for up to 7 days.
+- **On the way:** every connection uses HTTPS.
+
+FILL IN: say how stored data is encrypted, and who can still read it. Leave this out if nothing is stored.
 
 ## Who can see it
 
-Whoever runs this website can technically read everything it stores, and can change the code that handles it.
+- **Whoever runs this website:** everything above.
 
-FILL IN: say who else can see each thing, such as other users, or say that nobody else can.
+FILL IN: say what other users and strangers can see, or that they see nothing.
 
 ## Other companies involved
 
-- **Cloudflare** runs the website, so every visit passes through its computers, including your IP address. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).
+- **Cloudflare** runs the website, and sees every visitor's IP address. [Its policy](https://www.cloudflare.com/privacypolicy/).
 
-FILL IN: add every other company that receives anything, and what it receives, or say that there are none.
-
-There are no ads, no analytics and no trackers.
+FILL IN: add every other company that receives anything, and what, or say that there are none.
 
 ## Delete your data or leave
 
-FILL IN: say how someone gets a copy of their data, deletes it, and leaves. Say what stays behind afterward and for how long, such as backups.
+FILL IN: say how someone gets a copy of their data, deletes it and leaves, and what stays behind, such as backups, and for how long.
 
 ## Who runs this
 
-Every page of the website names who runs it and links to its code. Ask privacy questions in the way that repository's README says.
-
-Changes to this page are public, in the repository's history.
+The website names who runs it. Ask privacy questions the way [the README](../README.md) says.
