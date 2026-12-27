@@ -167,6 +167,13 @@ jobs:
         env:
           SITE_URL: ${{ secrets.SITE_URL }}
         run: RELEASE="${GITHUB_SHA::12}" node scripts/check-deploy.js
+      # Kept apart from the check above, because putting an old version back wouldn't fix this.
+      - name: Check Cloudflare enforces HTTPS on an own domain
+        if: steps.live.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: node scripts/check-domain.js
       # Cloudflare refuses this across a Durable Object migration, which needs a fix forward.
       - name: Put the version before back
         if: failure() && steps.live.outcome == 'failure'

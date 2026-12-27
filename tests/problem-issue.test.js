@@ -51,5 +51,5 @@ test("a problem that's over closes its issue and says so", async () => {
 test("a deploy's report names its commit, and is a problem only when it failed", () => {
   assert.equal(describeDeploy(true, "abc123", RUN_URL).failure, null);
   assert.match(describeDeploy(true, "abc123", RUN_URL).recovery, /abc123/);
-  assert.match(String(describeDeploy(false, "abc123", RUN_URL).failure), /abc123 failed/);
+  assert.match(String(describeDeploy(false, "abc123", RUN_URL).failure), /Deploying abc123/);
 });
