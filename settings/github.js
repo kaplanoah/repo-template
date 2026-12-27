@@ -5,6 +5,7 @@
 const GITHUB_ACTIONS_APP_ID = 15368;
 
 export const repositorySettings = {
+  pull_request_creation_policy: "all",
   has_wiki: false,
   has_projects: false,
   allow_squash_merge: true,
@@ -52,7 +53,8 @@ export const productionEnvironment = {
 
 export const PRODUCTION_BRANCH = "main";
 
-export const codeScanning = { state: "configured", query_suite: "default" };
+/** Off, because .github/workflows/codeql.yml scans instead, and GitHub refuses results from both. */
+export const defaultCodeScanning = { state: "not-configured" };
 
 export const labels = [
   { name: "review-provider:claude", color: "d97757", description: "Review with Claude" },
