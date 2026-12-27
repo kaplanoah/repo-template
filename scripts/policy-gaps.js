@@ -3,16 +3,18 @@ const UNFILLED = /^FILL IN:/;
 /** What each document has to cover. A project can add more sections. */
 const REQUIRED_SECTIONS = {
   "docs/privacy.md": [
-    "What is stored",
+    "What is stored, and for how long",
     "What is encrypted",
     "Who can see it",
     "Other companies involved",
     "Delete your data or leave",
+    "Check it yourself",
     "Who runs this",
   ],
   "docs/security.md": [
     "What it protects",
     "What it doesn't protect against",
+    "Before you start",
     "Check it yourself",
     "If something goes wrong",
   ],

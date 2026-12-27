@@ -13,6 +13,10 @@ Things.
 
 Other things.
 
+## Before you start
+
+Think.
+
 ## Check it yourself
 
 Here.
