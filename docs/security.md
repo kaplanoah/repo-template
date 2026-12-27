@@ -34,7 +34,7 @@ FILL IN: add what to set up or try first to stay safe, or say that there's nothi
 - **Whether this website runs that code:** `/llms.txt` names the commit it says it runs. Nobody outside can confirm it, whatever this page says.
 - **What whoever runs it reads or copies:** nobody can check that.
 
-FILL IN: say who has reviewed the security, what they found and what is still open, or that nobody has.
+FILL IN: say who has reviewed the security, what they found, and what is still open, or that nobody has.
 
 ## If something goes wrong
 

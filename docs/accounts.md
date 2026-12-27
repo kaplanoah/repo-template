@@ -8,7 +8,7 @@ Everything in this repository rests on a few accounts: whoever gets into one can
 2. On the same page, save new recovery codes in a password manager.
 3. In [Emails](https://github.com/settings/emails), turn on "Keep my email addresses private" and "Block command line pushes that expose my email".
 4. In [SSH and GPG keys](https://github.com/settings/keys), remove keys you don't recognize. Every key left needs a passphrase, or a security key.
-5. In [Applications](https://github.com/settings/installations), check the installed GitHub Apps, the authorized GitHub Apps and the authorized OAuth apps. Remove what you don't use, and limit the rest to selected repositories.
+5. In [Applications](https://github.com/settings/installations), check the installed GitHub Apps, the authorized GitHub Apps, and the authorized OAuth apps. Remove what you don't use, and limit the rest to selected repositories.
 6. In [Personal access tokens](https://github.com/settings/tokens), delete classic tokens. A fine-grained one names its repositories and expires.
 7. In [Sessions](https://github.com/settings/sessions) and the [security log](https://github.com/settings/security-log), look for anything that isn't you.
 
