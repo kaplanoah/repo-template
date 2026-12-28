@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { labels } from "../settings/github.js";
 
 const workflow = readFileSync(".github/workflows/review.yml", "utf8");
 
@@ -45,7 +46,7 @@ function decideReviewer(pullRequest) {
   const outputs = join(folder, "outputs");
   const summary = join(folder, "summary");
   for (const path of [outputs, summary]) writeFileSync(path, "");
-  const gh = `#!/bin/bash\nif [ "$2" = diff ]; then echo "$CHANGED"; else echo "$HEAD"; fi\n`;
+  const gh = `#!/bin/bash\nif [ "$1" = api ]; then echo "$CHANGED"; else echo "$HEAD"; fi\n`;
   writeFileSync(join(folder, "gh"), gh, { mode: 0o755 });
   const result = runStep(
     "Check whether this PR can be reviewed by automation",
@@ -59,7 +60,8 @@ function decideReviewer(pullRequest) {
       PR: "7",
       HEAD: "newest",
       CHANGED: "README.md",
-      GITHUB_SHA: "merged",
+      BASE: "main",
+      DEFAULT_BRANCH: "main",
       GITHUB_OUTPUT: outputs,
       GITHUB_STEP_SUMMARY: summary,
       ...pullRequest,
@@ -117,11 +119,11 @@ test("the owner reviews what automation can't", () => {
   assert.equal(decideReviewer({ HEAD_REPO: "someone/fork" }).outputs, "owner_reviews=true\n");
   for (const path of [".github/workflows/review.yml", "scripts/review-provider.js"]) {
     const { outputs } = decideReviewer({ CHANGED: `README.md\n${path}` });
-    assert.equal(outputs, "owner_reviews=true\nscripts_from=merged\n");
+    assert.equal(outputs, "owner_reviews=true\n");
   }
 });
 
-test("a draft fails, so a pass always means a review", () => {
+test("a draft fails, so nobody takes a pass for a review", () => {
   const { status, output, outputs } = decideReviewer({ IS_DRAFT: "true" });
   assert.equal(status, 1);
   assert.match(output, /^::error::A draft isn't reviewed/);
@@ -144,4 +146,58 @@ test("the required check passes only for a finished review, or the owner's own d
   assert.notEqual(finish({ PROVIDER: "claude" }), 0);
   assert.notEqual(finish({ PROVIDER: "" }), 0);
   assert.notEqual(finish({ PROVIDER: "", SELECTION: "failure" }), 0);
+  assert.notEqual(finish({ PROVIDER: "claude", CLAUDE: "cancelled" }), 0);
+  assert.notEqual(finish({ PROVIDER: "", SELECTION: "cancelled" }), 0);
+});
+
+test("the required check runs even when its run was cancelled, because a skipped one would pass", () => {
+  const [, job = ""] = workflow.split("\n  review:\n");
+  assert.match(job, /^ {4}if: \$\{\{ always\(\) \}\}$/m);
+});
+
+test("a pull request into another branch fails, because its pass would follow it to main", () => {
+  const { status, output, outputs } = decideReviewer({ BASE: "other" });
+  assert.equal(status, 1);
+  assert.match(output, /^::error::Only a pull request into main is reviewed/);
+  assert.equal(outputs, "");
+});
+
+test("the owner's label counts only in the run it starts", () => {
+  const label = (/** @type {Record<string, string>} */ event) =>
+    runStep("Require the owner's label where automation can't review", {
+      ACTION: "labeled",
+      LABEL: "reviewed-by-owner",
+      SENDER: "owner",
+      OWNER: "owner",
+      HEAD: "abcdef1234",
+      GITHUB_OUTPUT: "/dev/null",
+      GITHUB_STEP_SUMMARY: "/dev/null",
+      ...event,
+    });
+  assert.equal(label({}).status, 0);
+  /** @type {Record<string, string>[]} */
+  const others = [
+    { ACTION: "synchronize", LABEL: "" },
+    { ACTION: "unlabeled" },
+    { LABEL: "bug" },
+    { SENDER: "member" },
+  ];
+  for (const event of others) {
+    const { status, output } = label(event);
+    assert.equal(status, 1);
+    assert.match(output, /^::error::.*reads commit abcdef1, then adds the label reviewed-by-owner/);
+  }
+});
+
+test("the settings create the owner's label", () => {
+  assert.ok(labels.some(({ name }) => name === "reviewed-by-owner"));
+});
+
+test("no other workflow has a job that could pass as the required review", () => {
+  const names = readdirSync(".github/workflows").filter((name) =>
+    /^ {2}review:|^ {4}name: ["']?review["']?$/m.test(
+      readFileSync(join(".github/workflows", name), "utf8"),
+    ),
+  );
+  assert.deepEqual(names, ["review.yml"]);
 });

@@ -22,7 +22,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-      checks: read
     outputs:
       # "none" is a choice the owner made. Empty means something went wrong.
       provider: ${{ steps.eligible.outputs.provider || steps.owner.outputs.provider || steps.select.outputs.provider }}
@@ -32,6 +31,8 @@ jobs:
         env:
           AUTOMATED_REVIEW: ${{ vars.AUTOMATED_REVIEW }}
           IS_DRAFT: ${{ github.event.pull_request.draft }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           REPO: ${{ github.repository }}
@@ -47,27 +48,30 @@ jobs:
           elif [[ "$IS_DRAFT" == true ]]; then
             echo "::error::A draft isn't reviewed. Mark this pull request ready for review, and the review starts."
             exit 1
+          elif [[ "$BASE" != "$DEFAULT_BRANCH" ]]; then
+            # A pass here would still count after the pull request moved to the default branch.
+            echo "::error::Only a pull request into $DEFAULT_BRANCH is reviewed. Change its base to $DEFAULT_BRANCH, convert it to a draft, and mark it ready for review again."
+            exit 1
           elif [[ "$AUTHOR" == 'dependabot[bot]' || "$HEAD_REPO" != "$REPO" ]]; then
             # These runs get no secrets, so no reviewer can sign in.
             echo "owner_reviews=true" >> "$GITHUB_OUTPUT"
           else
             test "$(gh pr view "$PR" --repo "$REPO" --json headRefOid --jq .headRefOid)" = "$HEAD"
-            gh pr diff "$PR" --repo "$REPO" --name-only > review-paths.txt
+            # With both names of a renamed file, which gh pr diff leaves out.
+            gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' > review-paths.txt
             test "$(gh pr view "$PR" --repo "$REPO" --json headRefOid --jq .headRefOid)" = "$HEAD"
             if grep -Exq '\.github/workflows/review\.yml|scripts/review-provider\.js' review-paths.txt; then
               echo "owner_reviews=true" >> "$GITHUB_OUTPUT"
-              # It runs its own copy of this workflow anyway, so it uses its own scripts too.
-              echo "scripts_from=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
             else
               echo "automation_reviews=true" >> "$GITHUB_OUTPUT"
             fi
           fi
-      - if: steps.eligible.outputs.provider != 'none'
+      - if: steps.eligible.outputs.automation_reviews == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ steps.eligible.outputs.scripts_from || github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-      - if: steps.eligible.outputs.provider != 'none'
+      - if: steps.eligible.outputs.automation_reviews == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -77,25 +81,18 @@ jobs:
         if: steps.eligible.outputs.owner_reviews == 'true'
         id: owner
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          SENDER: ${{ github.event.sender.login }}
           OWNER: ${{ github.repository_owner }}
-          PR: ${{ github.event.pull_request.number }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          gh api "repos/$REPO/issues/$PR/events" --paginate --slurp > "$RUNNER_TEMP/review-events.json"
-          # GitHub starts checks when a commit arrives, and a commit's own date can be older.
-          PUSHED_AT=$(gh api "repos/$REPO/commits/$HEAD/check-suites" --jq '[.check_suites[].created_at] | min')
-          export PUSHED_AT
-          node --input-type=module -e '
-            import { readFileSync } from "node:fs";
-            import { hasOwnerReviewed } from "./scripts/review-provider.js";
-            const events = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/review-events.json", "utf8")).flat();
-            if (!hasOwnerReviewed(events, process.env.OWNER, process.env.PUSHED_AT)) {
-              console.log("::error::No automated review can check this pull request: it changes the review itself, or comes from Dependabot or a fork. The owner reads it, then adds the label reviewed-by-owner. After another push, the owner removes the label and adds it again.");
-              process.exit(1);
-            }
-          '
+          # Only the run that adding the label starts counts, so the label covers this commit alone.
+          if [[ "$ACTION" != labeled || "$LABEL" != reviewed-by-owner || "$SENDER" != "$OWNER" ]]; then
+            echo "::error::No automated review can check this pull request: it changes the review itself, or comes from Dependabot or a fork. The owner reads commit ${HEAD:0:7}, then adds the label reviewed-by-owner. If the label is already there, the owner removes it first."
+            exit 1
+          fi
+          echo "The owner's label covers commit $HEAD." >> "$GITHUB_STEP_SUMMARY"
           echo "provider=none" >> "$GITHUB_OUTPUT"
       - name: Select the provider
         if: steps.eligible.outputs.automation_reviews == 'true'
@@ -240,7 +237,8 @@ jobs:
             `gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none --body "<summary>"`.
             Start it with "Claude reviewed ${{ github.event.pull_request.head.sha }}:", then say
             how many findings you posted inline, or that you found none. If a tool you needed
-            wasn't allowed, name it and say what you couldn't check.
+            wasn't allowed, name it and say what you couldn't check. If you couldn't finish the
+            review, start the comment with "Claude didn't finish" instead, which fails the check.
 
       - name: Review again
         id: retry
@@ -343,7 +341,8 @@ jobs:
   # Keep the required check name independent of the selected provider.
   review:
     needs: [review-select, review-claude, review-codex]
-    if: ${{ !cancelled() }}
+    # Even after a cancelled run: GitHub counts a skipped job as a pass.
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
