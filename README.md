@@ -11,7 +11,7 @@ Starting point for open source Cloudflare Worker projects. A copy of it comes wi
 | Part | What it does | Where |
 | --- | --- | --- |
 | Checks | Format, lint, types, dead code, tests in three time zones, a dry-run build, and a check of the workflows themselves | `.github/workflows/ci.yml` |
-| Reviews | Claude or Codex reviews every pull request against `AGENTS.md` | `.github/workflows/review.yml` |
+| Reviews | Claude or Codex reviews every pull request against `AGENTS.md`. Nothing merges or deploys without a review, unless the owner chooses to go without | `.github/workflows/review.yml` |
 | Deploys | `main` goes live once its checks pass, with a Cloudflare token only `main` can use. CI then checks the live Worker and undoes a broken release | `ci.yml`, job `deploy` |
 | Alerts | One issue that closes itself while the live Worker is down or deploys fail, and a comment on pull requests left in conflict | `watch.yml`, `conflicts.yml`, `ci.yml` job `report` |
 | Test quality | Weekly, breaks the code on purpose and checks that tests notice | `mutation.yml` |

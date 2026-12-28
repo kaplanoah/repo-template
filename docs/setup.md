@@ -16,7 +16,7 @@ To run your own copy of a project that already exists, start with [Your own copy
    gh repo create OWNER/NAME --template kaplanoah/repo-template --public --clone
    ```
 
-   To build in private first, use `--private` and leave step 3 until it's public. GitHub's free plan protects branches and scans for secrets only in public repositories.
+   To build in private first, use `--private` and leave step 4 until it's public. GitHub's free plan protects branches and scans for secrets only in public repositories.
 
 2. In the new folder, name the project:
 
@@ -30,17 +30,38 @@ To run your own copy of a project that already exists, start with [Your own copy
    git push
    ```
 
-3. Apply the GitHub settings. From here on, `main` changes only through pull requests. Until then, CI's `security` job fails on every pull request, because a new repository's dependency graph is off:
+3. Turn on reviews, so Claude checks every pull request against [AGENTS.md](../AGENTS.md). Without them, no pull request can merge, and nothing deploys. The first command prints a token from your Claude plan, and the second asks you to paste it:
+
+   ```sh
+   claude setup-token
+   gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo OWNER/NAME
+   ```
+
+   An API key from the [Claude Console](https://platform.claude.com/settings/keys) works too, as `ANTHROPIC_API_KEY`. To review with Codex instead, set the secret `TRUSTED_REVIEW_OPENAI_API_KEY`, and make it the default:
+
+   ```sh
+   gh variable set TRUSTED_REVIEW_DEFAULT_PROVIDER --body codex --repo OWNER/NAME
+   ```
+
+   For Codex on one pull request only, add the label `review-provider:codex` to it instead.
+
+   To go without reviews, you have to say so. Every pull request then carries a warning that nobody reviewed it:
+
+   ```sh
+   gh variable set AUTOMATED_REVIEW --body off --repo OWNER/NAME
+   ```
+
+4. Apply the GitHub settings. From here on, `main` changes only through pull requests. Until then, CI's `security` job fails on every pull request, because a new repository's dependency graph is off:
 
    ```sh
    npm run settings -- --apply
    ```
 
-   Every line should end up `ok` or `changed`. If Workflows doesn't, turn them on in the repository's Actions tab, and run it again. GitHub's own CodeQL setup stays off, because the workflow in `.github/workflows/codeql.yml` also scans pull requests from forks.
+   Every line should end up `ok` or `changed`. If Automated reviews doesn't, go back to step 3. If Workflows doesn't, turn them on in the repository's Actions tab, and run it again. GitHub's own CodeQL setup stays off, because the workflow in `.github/workflows/codeql.yml` also scans pull requests from forks.
 
 ## Cloudflare
 
-4. Finish [privacy.md](privacy.md) and [security.md](security.md), on a branch. Nothing deploys while either has a line that starts with `FILL IN:`. A coding agent can draft them:
+5. Finish [privacy.md](privacy.md) and [security.md](security.md), on a branch. Nothing deploys while either has a line that starts with `FILL IN:`. A coding agent can draft them:
 
    > Finish docs/privacy.md and docs/security.md from what this project's code does. Check every statement against the code, and replace each FILL IN line. Say plainly what isn't protected. Then list anything you couldn't confirm.
 
@@ -48,7 +69,7 @@ To run your own copy of a project that already exists, start with [Your own copy
 
    The website links to both files on GitHub, which strangers can open only in a public repository. If yours stays private, publish the two files somewhere public, and send `/privacy` and `/security` there in `worker/src/answer.js`. Update the links in `worker/src/pages/agent-page.js` too.
 
-5. Put the Worker online by hand, this once. A token can be limited to one Worker only after that Worker exists:
+6. Put the Worker online by hand, this once. A token can be limited to one Worker only after that Worker exists:
 
    ```sh
    npx wrangler login
@@ -61,14 +82,14 @@ To run your own copy of a project that already exists, start with [Your own copy
    npx wrangler secret put SECRET_NAME --config worker/wrangler.toml
    ```
 
-6. Make a token that can update this Worker and nothing else. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to Manage account > Settings > Access management > Account API tokens, and select Create token:
+7. Make a token that can update this Worker and nothing else. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to Manage account > Settings > Access management > Account API tokens, and select Create token:
    - Name: the project's name, then `deploy`
    - Permission policies: Start from scratch
    - Scope: Specified Workers, then this Worker
    - Individual Workers: Editor
    - Token expiration: 1 year
 
-7. Give the token to GitHub, where only `main` can use it. Each of the first three commands asks for its value, so it stays out of your shell history. The account ID is on the dashboard's Workers & Pages page. `SITE_URL` is the address step 5 printed, starting with `https://`:
+8. Give the token to GitHub, where only `main` can use it. Each of the first three commands asks for its value, so it stays out of your shell history. The account ID is on the dashboard's Workers & Pages page. `SITE_URL` is the address step 6 printed, starting with `https://`:
 
    ```sh
    gh secret set CLOUDFLARE_API_TOKEN --env production --repo OWNER/NAME
@@ -77,7 +98,7 @@ To run your own copy of a project that already exists, start with [Your own copy
    gh variable set DEPLOY_TO_CLOUDFLARE --body true --repo OWNER/NAME
    ```
 
-8. Deploy through GitHub, and watch it finish:
+9. Deploy through GitHub, and watch it finish:
 
    ```sh
    gh workflow run ci.yml --ref main --repo OWNER/NAME
@@ -93,7 +114,7 @@ You'll run it in your own Cloudflare account, and you answer for what people sto
 1. Fork the project on GitHub, clone your fork, and run `npm ci` in the new folder.
 2. In `worker/wrangler.toml`, set `SOURCE_URL` to your fork's address and `HOST_NAME` to your name. The website shows both, and nothing deploys while the first is wrong. Commit that to `main` and push it.
 3. In your fork's Actions tab, select the button that turns workflows on, if there is one.
-4. Go on from step 3 above. Read the privacy and security pages in step 4 closely, because they become your promises.
+4. Go on from step 3 above. Read the privacy and security pages in step 5 closely, because they become your promises.
 
 ## Your own domain
 
@@ -119,7 +140,7 @@ The domain must already be on Cloudflare. Its settings come first, so it's never
 
    If the domain was bought somewhere other than Cloudflare, copy the DS record from DNS > Settings to that company, or DNSSEC stays pending.
 
-4. Give the deploy token from step 6 Workers Routes edit access to the domain's zone.
+4. Give the deploy token from step 7 Workers Routes edit access to the domain's zone.
 
 5. On a branch, in `worker/wrangler.toml`, change `workers_dev` to `false`, so the Worker has only the one address. Add this line below it, and open a pull request:
 
@@ -132,21 +153,6 @@ The domain must already be on Cloudflare. Its settings come first, so it's never
    ```sh
    gh secret set SITE_URL --env production --repo OWNER/NAME
    ```
-
-## Automated reviews
-
-9. Install the [Claude GitHub App](https://github.com/apps/claude) on the repository.
-
-10. Make a token from your Claude plan, and give it to GitHub:
-
-```sh
-claude setup-token
-gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo OWNER/NAME
-```
-
-An API key from the [Claude Console](https://platform.claude.com/settings/keys) works too, as `ANTHROPIC_API_KEY`. Until one of them is set, the `review` check passes without a review and says so.
-
-To review with Codex instead, set the secret `TRUSTED_REVIEW_OPENAI_API_KEY`. Then add the label `review-provider:codex` to one pull request, or make it the default with `gh variable set TRUSTED_REVIEW_DEFAULT_PROVIDER --body codex --repo OWNER/NAME`.
 
 ## If the live Worker is broken
 
