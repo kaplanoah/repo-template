@@ -1,37 +1,14 @@
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { labels } from "../settings/github.js";
+import { createStepRunner } from "./workflow-steps.js";
 
-const workflow = readFileSync(".github/workflows/review.yml", "utf8");
-
-/**
- * The script of one step, as GitHub hands it to Bash.
- * @param {string} name
- */
-function readStepScript(name) {
-  const [, step = ""] = workflow.split(`      - name: ${name}\n`);
-  const [, script = ""] = /^ {8}run: \|\n((?: {10}.*\n|\n)+)/m.exec(step) ?? [];
-  assert.notEqual(script, "", `no step called ${name} runs a script`);
-  return script.replace(/^ {10}/gm, "");
-}
-
-/**
- * @param {string} name
- * @param {Record<string, string>} env
- * @param {string} [folder] Where it runs.
- */
-function runStep(name, env, folder) {
-  const { status, stdout, stderr } = spawnSync(
-    "bash",
-    ["-e", "-o", "pipefail", "-c", readStepScript(name)],
-    { cwd: folder, env: { PATH: process.env.PATH, ...env }, encoding: "utf8" },
-  );
-  return { status, output: stdout + stderr };
-}
+const PATH = ".github/workflows/review.yml";
+const workflow = readFileSync(PATH, "utf8");
+const runStep = createStepRunner(PATH);
 
 /** @param {string} token */
 const checkToken = (token) =>

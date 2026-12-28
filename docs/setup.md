@@ -49,7 +49,7 @@ To run your own copy of a project that already exists, start with [Your own copy
 
    An automated review can miss things or be misled by what it reads, so a pass doesn't prove that a change is safe.
 
-   To go without reviews, you have to say so. Every pull request then passes `review`, with a warning that nothing was reviewed. That includes drafts, forks, Dependabot updates, and changes to the review itself:
+   To go without reviews, you have to say so. Every pull request then passes `review`, with a warning that nothing was reviewed. That includes drafts, forks, Dependabot updates, and changes to the review itself. Change "Only reviewed code goes live" in [SECURITY.md](../SECURITY.md) too, because it's no longer true:
 
    ```sh
    gh variable set AUTOMATED_REVIEW --body off --repo OWNER/NAME

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { checkHealth } from "../scripts/check-health.js";
-import { isHttpsEnforced } from "../scripts/https-redirect.js";
+import { findDomainProblem } from "../scripts/https-redirect.js";
 
 const SITE_URL = "https://private.example.com";
 const HEADERS = { "X-Content-Type-Options": "nosniff" };
@@ -93,13 +93,22 @@ test("a Worker that answers over plain HTTP, or redirects elsewhere, isn't well"
 
 test("a domain passes only when Cloudflare redirects before the Worker does", async () => {
   const location = `${SITE_URL}/health`;
-  assert.equal(await isHttpsEnforced(SITE_URL, async () => redirect(301, location)), true);
-  assert.equal(await isHttpsEnforced(SITE_URL, async () => redirect(308, location)), false);
-  assert.equal(await isHttpsEnforced(SITE_URL, async () => answerWell()), false);
+  assert.equal(await findDomainProblem(SITE_URL, async () => redirect(301, location)), null);
+  for (const answer of [redirect(308, location), answerWell()]) {
+    assert.match(String(await findDomainProblem(SITE_URL, async () => answer)), /isn't enforcing/);
+  }
+});
+
+test("a domain that can't be reached is a problem, named without its address", async () => {
+  const problem = await findDomainProblem(SITE_URL, async () => {
+    throw new Error(`getaddrinfo ENOTFOUND ${SITE_URL}`);
+  });
+  assert.match(String(problem), /couldn't be asked/);
+  assert.doesNotMatch(String(problem), /example\.com/);
 });
 
 test("workers.dev has no such setting to check", async () => {
   const refuse = async () => assert.fail("asked");
-  assert.equal(await isHttpsEnforced("https://things.example.workers.dev", refuse), true);
-  await assert.rejects(isHttpsEnforced("https://notworkers.dev", refuse));
+  assert.equal(await findDomainProblem("https://things.example.workers.dev", refuse), null);
+  assert.notEqual(await findDomainProblem("https://notworkers.dev", refuse), null);
 });
