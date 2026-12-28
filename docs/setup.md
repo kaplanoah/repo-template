@@ -30,7 +30,7 @@ To run your own copy of a project that already exists, start with [Your own copy
    git push
    ```
 
-3. Turn on reviews, so Claude checks every pull request against [AGENTS.md](../AGENTS.md). Without them, no pull request can merge, and nothing deploys. The first command prints a token from your Claude plan, and the second asks you to paste it:
+3. Turn on reviews, so Claude checks every pull request against [AGENTS.md](../AGENTS.md). Without them, no pull request can merge, and nothing deploys. Install the [Claude GitHub App](https://github.com/apps/claude) on this repository. Then set its token. The first command prints one from your Claude plan, and the second asks you to paste it:
 
    ```sh
    claude setup-token
@@ -45,7 +45,9 @@ To run your own copy of a project that already exists, start with [Your own copy
 
    For Codex on one pull request only, add the label `review-provider:codex` to it instead.
 
-   To go without reviews, you have to say so. Every pull request then carries a warning that nobody reviewed it:
+   No automated review checks a change to the review itself, a Dependabot update, or a pull request from a fork. Read it, then add the label `reviewed-by-owner` to it. Until then, `review` fails.
+
+   To go without reviews, you have to say so. Every pull request then passes `review`, with a warning that nothing was reviewed:
 
    ```sh
    gh variable set AUTOMATED_REVIEW --body off --repo OWNER/NAME
