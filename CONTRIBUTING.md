@@ -28,7 +28,7 @@ You can do all of this except what your GitHub access doesn't allow. If you can'
 
 - **The checks wait.** GitHub holds them on every pull request from a fork until the owner has looked at the change and approved the run. "Waiting for approval" is normal, and there's nothing for you to do.
 - **The checks run.** They use none of this repository's secrets. If one fails, its log says why. Push a fix to the same branch, and the owner approves the new run.
-- **There's no automated review.** It needs a secret, so it skips forks, and its check passes without one. The owner reviews the change.
+- **The `review` check fails at first.** The automated review needs a secret, which forks don't get. The owner reads the change instead, and then turns that check green. There's nothing for you to fix.
 - **The owner decides.** They merge it, ask for changes, or close it with a reason. If a week goes by, a comment on the pull request is welcome.
 
 Report a security problem privately instead, as [SECURITY.md](SECURITY.md) says.

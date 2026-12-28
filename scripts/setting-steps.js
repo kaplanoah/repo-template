@@ -1,5 +1,6 @@
 import * as wanted from "../settings/github.js";
 import { findDifferences } from "./find-differences.js";
+import { findReviewGaps } from "./review-gaps.js";
 
 /**
  * Sends one REST request, to GitHub or Cloudflare. A read of something that isn't set up gives null; any other
@@ -152,6 +153,19 @@ const labelStep = (path, label) => ({
 });
 
 /**
+ * Only the owner can give a reviewer its secret, so applying says what to do.
+ * @param {string} repo
+ * @returns {Step}
+ */
+const reviewStep = (repo) => ({
+  name: "Automated reviews",
+  check: (api) => findReviewGaps(api, repo),
+  apply: async (api) => {
+    throw new Error((await findReviewGaps(api, repo)).join(" "));
+  },
+});
+
+/**
  * Every group of settings, in the order to apply them: main is protected last, once the checks it
  * requires can run.
  * @param {string} repo Its full name, like owner/name.
@@ -199,6 +213,7 @@ export function listSteps(repo) {
       wanted.defaultCodeScanning,
       "PATCH",
     ),
+    reviewStep(repo),
     rulesetStep(`${root}/rulesets`),
   ];
 }

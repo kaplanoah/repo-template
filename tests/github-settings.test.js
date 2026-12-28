@@ -10,6 +10,7 @@ const steps = listSteps("someone/project");
 /** A repository that already has every setting. */
 async function createSettledGitHub() {
   const github = createFakeGitHub();
+  github.setSecret("CLAUDE_CODE_OAUTH_TOKEN");
   await syncSettings(steps, github.api, true);
   github.writes.length = 0;
   return github;
@@ -25,6 +26,7 @@ test("comparing a new repository finds every step and changes nothing", async ()
 
 test("applying fixes everything, and a second run changes nothing", async () => {
   const github = createFakeGitHub();
+  github.setSecret("CLAUDE_CODE_OAUTH_TOKEN");
   const first = await syncSettings(steps, github.api, true);
   assert.equal(first.isMatching, true, first.lines.join("\n"));
   github.writes.length = 0;
@@ -59,6 +61,13 @@ test("a repository where Actions was never turned on is told where to do it", as
   );
   assert.equal(isMatching, false);
   assert.ok(lines.includes("           none are on: turn them on in the Actions tab"));
+});
+
+test("a repository where nothing reviews pull requests isn't finished, and is told what to do", async () => {
+  const { lines, isMatching } = await syncSettings(steps, createFakeGitHub().api, true);
+  assert.equal(isMatching, false);
+  const reason = lines[lines.indexOf("failed   Automated reviews") + 1];
+  assert.match(reason, /gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo someone\/project/);
 });
 
 test("another branch that can use production is found and removed", async () => {
@@ -97,7 +106,7 @@ test("one refused setting is reported, and the rest still apply", async () => {
   assert.equal(isMatching, false);
   assert.deepEqual(
     lines.filter((line) => line.startsWith("failed")),
-    ["failed   Dependabot alerts"],
+    ["failed   Dependabot alerts", "failed   Automated reviews"],
   );
   assert.ok(lines.includes("           Refused (HTTP 403)"));
   assert.ok(lines.includes('changed  Ruleset "Protect main"'));

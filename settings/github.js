@@ -61,6 +61,11 @@ export const defaultCodeScanning = { state: "not-configured" };
 export const labels = [
   { name: "review-provider:claude", color: "d97757", description: "Review with Claude" },
   { name: "review-provider:codex", color: "10a37f", description: "Review with Codex" },
+  {
+    name: "reviewed-by-owner",
+    color: "0e8a16",
+    description: "The owner read this, where automation can't review",
+  },
 ];
 
 /** No one bypasses it, the owner included. Reviews need no second person, since there is one. */

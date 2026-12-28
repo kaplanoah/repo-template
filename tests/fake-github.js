@@ -70,6 +70,10 @@ export function createFakeGitHub() {
     writes,
     /** @param {string} name */
     allowBranch: (name) => policies.push({ id: nextId++, name, type: "branch" }),
+    /** @param {string} name */
+    setSecret: (name) => stored.set(`${ROOT}/actions/secrets/${name}`, { name }),
+    /** @param {string} name @param {string} value */
+    setVariable: (name, value) => stored.set(`${ROOT}/actions/variables/${name}`, { name, value }),
     /** @param {(ruleset: any) => void} change */
     changeRuleset: (change) => change(rulesets[0]),
   };

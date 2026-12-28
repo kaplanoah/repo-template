@@ -152,6 +152,26 @@ jobs:
               exit 1
             fi
           done
+      - name: Check that pull requests get reviewed
+        if: steps.newest.outputs.newest == 'true'
+        env:
+          AUTOMATED_REVIEW: ${{ vars.AUTOMATED_REVIEW }}
+          # Only whether each is set reaches this job, never its value.
+          CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+          CODEX: ${{ secrets.TRUSTED_REVIEW_OPENAI_API_KEY != '' }}
+          PROVIDER: ${{ vars.TRUSTED_REVIEW_DEFAULT_PROVIDER || 'claude' }}
+        run: |
+          if [ "$AUTOMATED_REVIEW" = off ]; then
+            echo "::warning::Deploying without automated reviews, because AUTOMATED_REVIEW is off."
+            exit 0
+          fi
+          case "$PROVIDER:$CLAUDE:$CODEX" in
+            claude:true:* | codex:*:true) ;;
+            *)
+              echo "::error::Nothing reviews pull requests, so nothing was deployed. Set the reviewer's token, or choose to go without reviews: docs/setup.md, step 3."
+              exit 1
+              ;;
+          esac
       - name: Deploy the Worker
         id: deploy
         if: steps.newest.outputs.newest == 'true'
