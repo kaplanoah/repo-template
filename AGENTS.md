@@ -7,7 +7,7 @@ Rules for anyone changing this repository, people and coding agents alike. The C
 The repository is public, and what it deploys is on the open internet.
 
 - Never commit secrets, tokens, Cloudflare account ids, real workers.dev addresses, phone numbers, or personal data. Use the placeholders `tests/no-secrets.test.js` lists; it fails on a real one in any tracked file. Add a pattern there for each new kind of secret.
-- Secrets live only in Worker secrets and the `production` GitHub environment. Name each Worker secret under `[secrets]` in `worker/wrangler.toml`, so a deploy without it fails. No log line, error message, or answer carries one.
+- Secrets live only in Worker secrets and the `production` GitHub environment, except the reviewer's token: a repository secret, because reviews run on pull requests. Name each Worker secret under `[secrets]` in `worker/wrangler.toml`, so a deploy without it fails. No log line, error message, or answer carries one.
 - Treat everything from outside as untrusted: requests, webhooks, stored text people wrote, and answers from other services. Check its shape and size before using it, and refuse unknown fields.
 - Every endpoint checks who is asking, except ones this file names as public: `/`, `/privacy`, `/security`, `/llms.txt`, `/style.css`, and `/health`, which says only that the Worker is up and which commit it runs.
 - `docs/privacy.md` and `docs/security.md` are promises to the people who use this, and their only copy, which the website links to. Keep them plain and complete, and link each promise to the code that keeps it. A change to what is stored, for how long, who can see it, which companies receive it, or what is protected updates them in the same pull request. Every statement in them is true of the code. Say plainly what isn't protected.
@@ -15,7 +15,7 @@ The repository is public, and what it deploys is on the open internet.
 - Compare secrets and signatures in constant time, and make tokens and ids with Web Crypto, never `Math.random()`. Limit how often anyone can guess at a secret.
 - Keep nothing from one request in a module's variables: the next request, someone else's, can see it.
 - Workflow logs, issues, and comments are public. Mask private values, and never print the live Worker's address.
-- Never build HTML from text. Set `textContent` instead; lint refuses the rest.
+- Build pages with `html` in `worker/src/pages/html.js`, which escapes every value. In a browser script, set `textContent`. Lint refuses the browser's ways of turning text into HTML.
 - Build answers with `worker/src/responses.js`, which adds the safe headers.
 - Workflows start with `permissions: contents: read`, pin each action to a full commit SHA with its version in a comment, pass outside values through `env`, and never use `pull_request_target` or `workflow_run`. CI's `security` job checks most of this. An action from a new publisher also goes in `allowedActions` in `settings/github.js`.
 - Add a runtime dependency only when writing it ourselves would be worse. Pin it exactly.

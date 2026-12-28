@@ -27,7 +27,23 @@ export async function readHttpsRedirect(siteUrl, fetcher) {
  * @param {string} siteUrl
  * @param {typeof fetch} fetcher
  */
-export async function isHttpsEnforced(siteUrl, fetcher) {
+async function isHttpsEnforced(siteUrl, fetcher) {
   if (new URL(siteUrl).hostname.endsWith(".workers.dev")) return true;
   return (await readHttpsRedirect(siteUrl, fetcher)) === CLOUDFLARE_REDIRECT_STATUS;
+}
+
+/**
+ * What's wrong with how a domain enforces HTTPS, or null when nothing is. This is shown in a public
+ * log, so it never holds the address or an error's own words, which can.
+ * @param {string} siteUrl
+ * @param {typeof fetch} fetcher
+ */
+export async function findDomainProblem(siteUrl, fetcher) {
+  try {
+    return (await isHttpsEnforced(siteUrl, fetcher))
+      ? null
+      : "Cloudflare isn't enforcing HTTPS on its domain. Apply the domain's settings, as \"Your own domain\" in docs/setup.md says, then re-run this job.";
+  } catch {
+    return "its domain couldn't be asked over plain HTTP. Re-run this job.";
+  }
 }

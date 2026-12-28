@@ -152,6 +152,13 @@ jobs:
               exit 1
             fi
           done
+          if [[ ! "$SITE_URL" =~ ^https://[^/[:space:]]+/?$ ]]; then
+            echo "::error::SITE_URL has to be the Worker's address alone, starting with https://, so nothing was deployed. Set it again as docs/setup.md says."
+            exit 1
+          fi
+          # GitHub hides only the whole secret, and this log is public. Hide the name in it too.
+          host="${SITE_URL#https://}"
+          echo "::add-mask::${host%/}"
       - name: Check that pull requests get reviewed
         if: steps.newest.outputs.newest == 'true'
         env:
