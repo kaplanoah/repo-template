@@ -30,7 +30,7 @@ To run your own copy of a project that already exists, start with [Your own copy
    git push
    ```
 
-3. Turn on reviews, so Claude checks every pull request against [AGENTS.md](../AGENTS.md). Without them, no pull request can merge, and nothing deploys. Install the [Claude GitHub App](https://github.com/apps/claude) on this repository. Then set its token. The first command prints one from your Claude plan, and the second asks you to paste it:
+3. Turn on reviews, so Claude checks every pull request against [AGENTS.md](../AGENTS.md). Without them, no pull request can merge, and nothing deploys. Install the [Claude GitHub App](https://github.com/apps/claude) on this repository. Then set its token. The first command opens your browser, where you approve it, and prints a token from your Claude plan only after that. The second asks you to paste that token, as one line:
 
    ```sh
    claude setup-token
