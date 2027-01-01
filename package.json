@@ -33,11 +33,11 @@
     "@stryker-mutator/core": "10.2.0",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
-    "globals": "17.15.0",
-    "knip": "6.57.0",
+    "globals": "17.15.1",
+    "knip": "6.58.0",
     "prettier": "3.10.3",
     "typescript": "7.1.2",
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   },
   "prettier": {
     "printWidth": 100,
